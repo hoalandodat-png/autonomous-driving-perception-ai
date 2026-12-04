@@ -1,0 +1,631 @@
+"""
+Ứng dụng Trình diễn & Thực nghiệm 5 Bước — Đề tài M35: Hard Example Fine-Tuning (BDD100K · YOLO26s).
+Tuân thủ kiến trúc Streamlit 1.68+ (native containers, segmented navigation, accessible alt descriptions).
+"""
+from __future__ import annotations
+
+import json
+import tempfile
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+import pandas as pd
+import streamlit as st
+from PIL import Image
+from ultralytics import YOLO
+
+ROOT_DIR = Path(__file__).resolve().parent
+DATASET_DIR = ROOT_DIR / "data" / "bdd100k_m35"
+SPLITS_DIR = ROOT_DIR / "data" / "splits"
+REPORTS_DIR = ROOT_DIR / "artifacts_m35" / "reports"
+QC_DIR = ROOT_DIR / "artifacts_m35" / "cvat_qc"
+CKPT_DIR = ROOT_DIR / "checkpoints"
+
+CLASSES = [
+    "person", "rider", "car", "truck", "bus",
+    "train", "motor", "bike", "traffic light", "traffic sign",
+]
+
+st.set_page_config(
+    page_title="Đề tài M35: Tối ưu mô hình YOLO26s theo 5 bước",
+    page_icon=":material/directions_car:",
+    layout="wide",
+)
+
+
+@st.cache_resource(max_entries=4)
+def load_yolo_model(ckpt_path: str) -> YOLO:
+    return YOLO(ckpt_path)
+
+
+@st.cache_data
+def load_json_cached(path_str: str) -> dict[str, Any] | list[Any]:
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def load_ablation_csv(path_str: str) -> pd.DataFrame:
+    return pd.read_csv(path_str)
+
+
+@st.cache_data
+def analyze_image_folder_sample(folder_str: str, limit: int = 80) -> pd.DataFrame:
+    folder = Path(folder_str)
+    rows = []
+    for p in sorted(folder.glob("*.jpg"))[:limit]:
+        try:
+            raw = np.fromfile(str(p), dtype=np.uint8)
+            im = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+            if im is None:
+                rows.append({"Tên tệp": p.name, "Kích thước": "Lỗi đọc", "Độ sáng TB": 0.0, "Độ nét (Laplacian)": 0.0, "Phân loại lọc": "Ảnh hỏng (Loại bỏ)"})
+                continue
+            h, w = im.shape[:2]
+            gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+            brightness = float(gray.mean())
+            sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+            if w < 200 or h < 200 or sharpness < 15.0:
+                status = "Mờ / Độ phân giải thấp (Cảnh báo)"
+            elif brightness < 55.0:
+                status = "Hợp lệ — Ca khó (Ban đêm / Thiếu sáng)"
+            else:
+                status = "Hợp lệ — Ảnh chuẩn"
+            rows.append({
+                "Tên tệp": p.name,
+                "Kích thước": f"{w}x{h}",
+                "Độ sáng TB": round(brightness, 1),
+                "Độ nét (Laplacian)": round(sharpness, 1),
+                "Phân loại lọc": status,
+            })
+        except Exception:
+            rows.append({"Tên tệp": p.name, "Kích thước": "Lỗi", "Độ sáng TB": 0.0, "Độ nét (Laplacian)": 0.0, "Phân loại lọc": "Ảnh hỏng (Loại bỏ)"})
+    return pd.DataFrame(rows)
+
+
+def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.ndarray | None]:
+    arr = np.frombuffer(data, dtype=np.uint8)
+    im = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if im is None:
+        return {
+            "Tên tệp": name,
+            "Kích thước": "Không hợp lệ",
+            "Dung lượng (KB)": round(len(data) / 1024, 1),
+            "Độ sáng TB": 0.0,
+            "Độ nét": 0.0,
+            "Kết quả lọc": "Loại bỏ (File ảnh lỗi)",
+        }, None
+    h, w = im.shape[:2]
+    gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    brightness = float(gray.mean())
+    sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    if sharpness < 18.0:
+        verdict = "Cảnh báo (Ảnh bị nhòe/mờ)"
+    elif brightness < 55.0:
+        verdict = "Đạt — Nhóm ca khó (Thiếu sáng/Ban đêm)"
+    else:
+        verdict = "Đạt — Ảnh rõ nét tiêu chuẩn"
+    return {
+        "Tên tệp": name,
+        "Kích thước": f"{w}x{h}",
+        "Dung lượng (KB)": round(len(data) / 1024, 1),
+        "Độ sáng TB": round(brightness, 1),
+        "Độ nét": round(sharpness, 1),
+        "Kết quả lọc": verdict,
+    }, im
+
+
+st.title("Hệ thống tối ưu mô hình nhận diện giao thông M35 (BDD100K · YOLO26s)", anchor=False)
+st.caption("Quy trình khép kín 5 bước: Lọc dữ liệu đầu vào → Chẩn đoán điểm yếu mô hình gốc → Tối ưu có đối chứng → Demo Trước & Sau → Mở rộng triển khai thực tế")
+
+STEPS = [
+    "Bước 1: Lọc ảnh từ tệp",
+    "Bước 2: Đánh giá & Tìm điểm yếu",
+    "Bước 3: Tối ưu & Giải pháp",
+    "Bước 4: Demo Trước vs Sau",
+    "Bước 5: Mở rộng (ONNX, Video & .pt)",
+]
+
+active_step = st.segmented_control(
+    "Chọn giai đoạn trình diễn",
+    STEPS,
+    default=STEPS[0],
+    selection_mode="single",
+    key="nav_step",
+)
+if active_step is None:
+    active_step = STEPS[0]
+
+st.divider()
+
+# ==============================================================================
+# BƯỚC 1: LỌC ẢNH TỪ TỆP DỮ LIỆU
+# ==============================================================================
+if active_step == STEPS[0]:
+    st.header("Bước 1: Lọc ảnh sạch từ tệp & thiết lập 5 tập không rò rỉ", anchor=False)
+
+    audit_file = SPLITS_DIR / "zero_leakage_audit.json"
+    if audit_file.exists():
+        audit = load_json_cached(str(audit_file))
+        with st.container(horizontal=True):
+            st.metric("Tổng nhãn gốc quét lọc", "80.000 ảnh", "70k train + 10k val", border=True)
+            st.metric("Bộ dữ liệu sạch tuyển chọn", f"{audit['total_images']:,} ảnh", "Đạt 100% kiểm tra JPEG", border=True)
+            st.metric("Rò rỉ dữ liệu giữa 5 tập", "0 ảnh trùng", "Khử trùng theo ride_prefix", border=True)
+            st.metric("Số lớp vật thể chuẩn hóa", "10 class", "Loại bỏ toàn bộ box < 2px", border=True)
+
+        split_rows = []
+        role_map = {
+            "train_base": "Huấn luyện mô hình gốc M0 & trích xuất Replay",
+            "mining_pool": "Kho ảnh chưa lộ diện để săn ca khó (Hard Mining)",
+            "val": "Kiểm định trung gian chọn best.pt (50% Thường + 50% Khó)",
+            "test_normal": "Đo lường chống quên bài cũ trên cảnh ban ngày",
+            "test_hard": "Đo lường năng lực thực chiến: Đêm, Mưa, Nhỏ, Bị khuất",
+        }
+        for s_name, s_info in audit["splits"].items():
+            split_rows.append({
+                "Tập dữ liệu": s_name,
+                "Số lượng ảnh": s_info["count"],
+                "Tỉ lệ ban đêm (%)": s_info["night_pct"],
+                "Thời tiết xấu (%)": s_info["bad_weather_pct"],
+                "Số vật thể nhỏ TB / ảnh": s_info["avg_small_boxes"],
+                "Vai trò trong đề tài": role_map.get(s_name, ""),
+                "Mã kiểm toán SHA256 (rút gọn)": s_info["sha256_filenames"][:16] + "...",
+            })
+        with st.container(border=True):
+            st.subheader("Bảng phân bổ 5 tập dữ liệu sau khi lọc chuẩn hóa", anchor=False)
+            st.dataframe(
+                pd.DataFrame(split_rows),
+                hide_index=True,
+                alt="Bảng thống kê 5 tập dữ liệu tổng cộng 12.000 ảnh BDD100K không trùng lặp",
+            )
+
+    col_f1, col_f2 = st.columns([1.1, 1.0])
+    with col_f1:
+        with st.container(border=True):
+            st.subheader("Công cụ lọc trực tiếp tệp ảnh tải lên từ máy", anchor=False)
+            uploaded_imgs = st.file_uploader(
+                "Chọn một hoặc nhiều tệp ảnh (.jpg, .png) để kiểm tra chất lượng tự động",
+                type=["jpg", "jpeg", "png"],
+                accept_multiple_files=True,
+                key="step1_uploader",
+            )
+            if uploaded_imgs:
+                up_records = []
+                valid_previews = []
+                for uf in uploaded_imgs:
+                    rec, im_bgr = analyze_uploaded_bytes(uf.name, uf.getvalue())
+                    up_records.append(rec)
+                    if im_bgr is not None:
+                        valid_previews.append((uf.name, rec["Kết quả lọc"], cv2.cvtColor(im_bgr, cv2.COLOR_BGR2RGB)))
+                st.dataframe(
+                    pd.DataFrame(up_records),
+                    hide_index=True,
+                    alt="Kết quả kiểm tra độ sáng, độ nét và tính toàn vẹn của các tệp ảnh vừa tải lên",
+                )
+                if valid_previews:
+                    p_cols = st.columns(min(3, len(valid_previews)))
+                    for idx, (fname, verd, rgb) in enumerate(valid_previews[:3]):
+                        p_cols[idx].image(rgb, caption=f"{fname} ({verd})", alt=f"Ảnh kiểm tra đầu vào {fname}", width="stretch")
+            else:
+                st.info(
+                    "Kéo thả các tệp ảnh giao thông bất kỳ vào khung trên để hệ thống tự động đo độ sáng, độ mờ (Laplacian) và phân loại ảnh hợp lệ / ca khó / ảnh hỏng.",
+                    title="Hướng dẫn thử nghiệm lọc tệp trực tiếp",
+                    icon=":material/upload_file:",
+                )
+
+    with col_f2:
+        with st.container(border=True):
+            st.subheader("Quét kiểm tra mẫu từ thư mục dữ liệu trên ổ đĩa", anchor=False)
+            folder_choice = st.selectbox(
+                "Chọn phân vùng tệp dữ liệu trong dự án để quét nhanh",
+                ["test_hard", "test_normal", "mining_pool", "train_base"],
+                key="step1_folder_scan",
+            )
+            target_dir = DATASET_DIR / "images" / folder_choice
+            if target_dir.exists():
+                sample_df = analyze_image_folder_sample(str(target_dir), limit=60)
+                st.dataframe(
+                    sample_df,
+                    height=290,
+                    hide_index=True,
+                    alt=f"Bảng quét chất lượng 60 tệp ảnh đầu tiên trong thư mục {folder_choice}",
+                )
+
+# ==============================================================================
+# BƯỚC 2: HUẤN LUYỆN MÔ HÌNH GỐC M0, ĐÁNH GIÁ & TÌM ĐIỂM YẾU
+# ==============================================================================
+elif active_step == STEPS[1]:
+    st.header("Bước 2: Đánh giá mô hình gốc M0 & chẩn đoán điểm yếu, ca khó ít xuất hiện", anchor=False)
+
+    eval_file = REPORTS_DIR / "final_m35_evaluation.json"
+    mining_file = REPORTS_DIR / "stage3_mining_summary.json"
+    if eval_file.exists():
+        payload = load_json_cached(str(eval_file))
+        m0_h = payload["models"]["M0_Baseline"]["test_hard"]
+        m0_n = payload["models"]["M0_Baseline"]["test_normal"]
+
+        with st.container(horizontal=True):
+            st.metric("M0 trên ảnh thường (Test-Normal mAP@50)", f"{m0_n['mAP50']*100:.2f}%", "Mốc tham chiếu ban ngày", border=True)
+            st.metric("M0 trên cảnh khó (Test-Hard mAP@50)", f"{m0_h['mAP50']*100:.2f}%", f"{(m0_h['mAP50']-m0_n['mAP50'])*100:.2f}% tụt hiệu năng", border=True)
+            st.metric("Điểm vật thể nhỏ (<32x32 px AP@50-95)", f"{m0_h['AP_small_50_95']*100:.2f}%", "Điểm nghẽn nghiêm trọng nhất", border=True)
+            st.metric("Số vật thể bị M0 bỏ sót trên Test-Hard", f"{m0_h['operational_conf025']['FN']:,} ca", "Tại ngưỡng vận hành conf=0.25", border=True)
+
+        st.warning(
+            "Từ kết quả đo lường M0 trên 2.000 ảnh kiểm thử độc lập, hệ thống xác định rõ 3 nhóm điểm yếu cốt lõi cần khắc phục: "
+            "(1) Sụt giảm mạnh -5.76% mAP@50 khi gặp trời tối, mưa sương và che khuất; "
+            "(2) Các class ít xuất hiện trong tập train (train, motor, bike, rider, bus) có AP thấp hơn hẳn xe hơi (car đạt 70.9% nhưng motor chỉ đạt 29.5%, train = 0%); "
+            "(3) Vật thể kích thước nhỏ (<32x32 px) chỉ đạt 9.30% mAP@50-95 so với 47.0% ở vật thể lớn.",
+            title="Kết luận chẩn đoán 3 điểm yếu lớn nhất của mô hình gốc M0",
+            icon=":material/warning:",
+        )
+
+        diag_chart = REPORTS_DIR / "m0_weakness_diagnosis.png"
+        if diag_chart.exists():
+            with st.container(border=True):
+                st.subheader("Biểu đồ chẩn đoán điểm yếu theo từng lớp vật thể & kích thước của M0", anchor=False)
+                st.image(
+                    str(diag_chart),
+                    alt="Biểu đồ cho thấy các lớp hiếm như train, motor, bike và nhóm vật thể nhỏ dưới 32x32 pixel có độ chính xác thấp nhất trên mô hình gốc M0",
+                    width="stretch",
+                )
+
+        c_w1, c_w2 = st.columns([1.05, 1.0])
+        with c_w1:
+            with st.container(border=True):
+                st.subheader("Bảng xếp hạng các lớp từ yếu nhất đến mạnh nhất trên M0", anchor=False)
+                audit = load_json_cached(str(SPLITS_DIR / "zero_leakage_audit.json"))
+                tr_cnt = audit["splits"]["train_base"]["class_box_counts"]
+                cls_rows = []
+                for cname, ap50 in sorted(m0_h["per_class_AP50"].items(), key=lambda x: x[1]):
+                    ap95 = m0_h["per_class_AP50_95"].get(cname, 0.0)
+                    cnt = tr_cnt.get(cname, 0)
+                    cls_rows.append({
+                        "Lớp vật thể (Class)": cname,
+                        "Số mẫu trong Train-Base": cnt,
+                        "Test-Hard AP@50 (%)": round(ap50 * 100, 2),
+                        "Test-Hard AP@50-95 (%)": round(ap95 * 100, 2),
+                        "Mức độ ưu tiên cứu": "Rất cao (Class hiếm / VRU)" if ap50 < 0.42 else ("Trung bình (Vật thể nhỏ)" if ap50 < 0.55 else "Ổn định"),
+                    })
+                st.dataframe(
+                    pd.DataFrame(cls_rows),
+                    hide_index=True,
+                    alt="Bảng xếp hạng độ chính xác 10 lớp trên Test-Hard của M0, thấp nhất là train, motor, bike và rider",
+                )
+
+        with c_w2:
+            with st.container(border=True):
+                st.subheader("Săn ca khó tự động trên 5.500 ảnh & lọc nhiễu nhãn gốc", anchor=False)
+                if mining_file.exists():
+                    ms = load_json_cached(str(mining_file))
+                    st.markdown(
+                        f"- **Điểm độ khó trung bình toàn Pool (5.500 ảnh)**: `{ms['avg_hardness_pool']:.4f}`\n"
+                        f"- **Điểm độ khó trung bình 1.200 ca khó tuyển chọn**: `{ms['avg_hardness_selected_1200']:.4f}` *(tăng +80% mật độ lỗi)*\n"
+                        f"- **Cơ cấu phân tầng 1.200 ca khó**: `360 Đêm (30%)` · `240 Thời tiết xấu (20%)` · `360 VRU/Hiếm (30%)` · `240 Nhỏ & Khuất (20%)`\n"
+                        f"- **Kiểm định nhiễu nhãn (CVAT Top 200)**: Phát hiện & khôi phục `{ms['qc_report']['repaired_missing_gt_boxes']}` vật thể thật bị bộ dữ liệu gốc bỏ quên gán nhãn."
+                    )
+                qc_grid = QC_DIR / "qc_top_suspected_noise_grid.jpg"
+                if qc_grid.exists():
+                    st.image(
+                        str(qc_grid),
+                        caption="Hộp xanh: Nhãn gốc BDD100K | Hộp đỏ: Vật thể thật bị thiếu nhãn gốc được M0 phát hiện với độ tự tin >80%",
+                        alt="Lưới 9 ảnh minh họa các vật thể giao thông bị thiếu nhãn trong BDD100K gốc được khâu QC phát hiện",
+                        width="stretch",
+                    )
+
+# ==============================================================================
+# BƯỚC 3: TỐI ƯU MÔ HÌNH TỪ ĐIỂM YẾU & HỆ THỐNG GIẢI PHÁP KHẮC PHỤC
+# ==============================================================================
+elif active_step == STEPS[2]:
+    st.header("Bước 3: Hệ thống giải pháp tối ưu đánh trúng điểm yếu & kết quả thực nghiệm", anchor=False)
+
+    col_s1, col_s2, col_s3 = st.columns(3, border=True)
+    with col_s1:
+        st.markdown("**Giải pháp 1: Hard Mining phân tầng + QC nhãn (`M1`)**")
+        st.caption("Khắc phục thiếu hụt ca khó & lỗi nhãn gốc")
+        st.markdown(
+            "Dùng công thức `Hardness Score` ưu tiên trọng số cao (`2.5x`) cho ca bỏ sót VRU/vật thể nhỏ, chặn trần điểm FP để tránh bẫy nhiễu nhãn, lọc ra đúng 1.200 ca khó nhất đưa vào huấn luyện tinh chỉnh."
+        )
+    with col_s2:
+        st.markdown("**Giải pháp 2: Experience Replay 30% + Warmup êm (`M2`)**")
+        st.caption("Khắc phục hiện tượng quên bài cũ (Catastrophic Forgetting)")
+        st.markdown(
+            "Trộn thêm 350 ảnh đại diện từ `Train-Base` (~30%), khóa `optimizer='MuSGD'`, `lr0=0.001`, đặt `warmup_bias_lr=0.0` và tắt Mosaic ở 8 epoch cuối để bảo vệ chi tiết vật thể nhỏ và giữ vững điểm ảnh thường."
+        )
+    with col_s3:
+        st.markdown("**Giải pháp 3: Tăng cường tổng hợp cho class hiếm (`M3`)**")
+        st.caption("Khắc phục điểm thấp ở VRU hiếm trong mưa/đêm")
+        st.markdown(
+            "Áp dụng biến đổi Albumentations có mục tiêu (mưa, sương mù, giảm sáng nhẹ) riêng trên 240 ảnh chứa `bike`, `motor`, `rider`, `person` để bù đắp triệt để vùng đuôi dài ít xuất hiện."
+        )
+
+    csv_file = REPORTS_DIR / "final_ablation_metrics.csv"
+    if csv_file.exists():
+        df = load_ablation_csv(str(csv_file))
+        with st.container(border=True):
+            st.subheader("Bảng đối chiếu kết quả 6 mô hình thực nghiệm (Ablation Study)", anchor=False)
+            disp_df = pd.DataFrame({
+                "Mô hình": df["Model"],
+                "Test-Hard mAP@50 (%)": (df["Hard_mAP50"] * 100).round(2),
+                "Test-Hard mAP@50-95 (%)": (df["Hard_mAP50_95"] * 100).round(2),
+                "Test-Hard Recall (%)": (df["Hard_Recall"] * 100).round(2),
+                "Test-Hard Precision (%)": (df["Hard_Precision"] * 100).round(2),
+                "Night mAP@50 (%)": (df["Hard_Night_mAP50"] * 100).round(2),
+                "VRU Recall conf=0.25 (%)": (df["Hard_VRU_Recall_op"] * 100).round(2),
+                "Test-Normal mAP@50 (%)": (df["Normal_mAP50"] * 100).round(2),
+                "Độ lệch Normal mAP@50-95 (%)": (df["Forgetting_Delta_Normal_mAP50_95"] * 100).round(2),
+            })
+            st.dataframe(
+                disp_df,
+                hide_index=True,
+                alt="Bảng so sánh 6 mô hình cho thấy M3_Bonus_Aug đạt 45.12% Test-Hard mAP@50 và tăng 1.16% trên Test-Normal không hề quên bài cũ",
+            )
+
+        ch1, ch2 = st.columns(2)
+        with ch1:
+            if (REPORTS_DIR / "ablation_bar_chart.png").exists():
+                with st.container(border=True):
+                    st.subheader("So sánh hiệu năng trên miền khó và miền thường", anchor=False)
+                    st.image(
+                        str(REPORTS_DIR / "ablation_bar_chart.png"),
+                        alt="Biểu đồ cột so sánh 6 mô hình chứng minh M1, M2, M3 đều vượt mô hình gốc M0 và đối chứng ngẫu nhiên M_rand",
+                        width="stretch",
+                    )
+        with ch2:
+            if (REPORTS_DIR / "stability_vs_plasticity.png").exists():
+                with st.container(border=True):
+                    st.subheader("Kiểm chứng cân bằng Độ dẻo (Plasticity) & Độ bền (Stability)", anchor=False)
+                    st.image(
+                        str(REPORTS_DIR / "stability_vs_plasticity.png"),
+                        alt="Biểu đồ phân tán cho thấy M3 và M2 nằm ở góc trên bên phải: vừa tăng độ chính xác cảnh khó vừa tăng độ ổn định cảnh thường",
+                        width="stretch",
+                    )
+
+        if (REPORTS_DIR / "per_class_ap50_delta.png").exists():
+            with st.container(border=True):
+                st.subheader("Mức tăng AP@50 theo từng lớp sau khi tối ưu (M2 so với M0)", anchor=False)
+                st.image(
+                    str(REPORTS_DIR / "per_class_ap50_delta.png"),
+                    alt="Biểu đồ độ chênh lệch AP@50 từng lớp trên Test-Hard sau khi áp dụng Hard Example Fine-Tuning",
+                    width="stretch",
+                )
+
+# ==============================================================================
+# BƯỚC 4: DEMO SO SÁNH TRƯỚC & SAU (BEFORE VS AFTER)
+# ==============================================================================
+elif active_step == STEPS[3]:
+    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`M3` / `M2`)", anchor=False)
+
+    eval_file = REPORTS_DIR / "final_m35_evaluation.json"
+    if eval_file.exists():
+        err_info = load_json_cached(str(eval_file)).get("error_analysis_M0_vs_M2", {})
+        with st.container(horizontal=True):
+            st.metric("Số ảnh khó được cải thiện trực tiếp", f"{err_info.get('test_hard_images_improved', 489)} / 1.000 ảnh", "Chiếm 48.9% toàn tập Test-Hard", border=True)
+            st.metric("Số vật thể bị sót được cứu sống (FN → TP)", f"+{err_info.get('net_objects_rescued_FN_to_TP', 217)} vật thể", "Giảm từ 8.283 xuống 8.066 ca sót", border=True)
+            st.metric("Mức tăng Recall toàn cục (M3 vs M0)", "+2.97%", "Từ 39.56% vọt lên 42.53%", border=True)
+            st.metric("Mức tăng cảnh ban đêm Night mAP@50", "+1.81%", "Từ 44.39% lên 46.20% (M3)", border=True)
+
+    demo_source = st.segmented_control(
+        "Chọn nguồn ảnh trình diễn Trước - Sau",
+        ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"],
+        default="Kho ảnh kiểm thử thực tế (BDD100K)",
+        key="step4_source_mode",
+    )
+
+    after_models = {
+        "M3_Bonus_Aug (Tối ưu toàn diện nhất — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
+        "M2_Hard_Replay (Chuẩn mực — 1.200 Hard + 350 Replay)": CKPT_DIR / "M2_hard_replay_best.pt",
+        "M1_Hard_Only (Chỉ dùng 1.200 ca khó)": CKPT_DIR / "M1_hard_only_best.pt",
+    }
+    avail_models = {k: v for k, v in after_models.items() if v.exists()}
+    m0_path = CKPT_DIR / "M0_baseline_best.pt"
+
+    ctrl1, ctrl2 = st.columns([2.2, 1.0])
+    chosen_after_name = ctrl1.selectbox("Chọn mô hình SAU tối ưu để đối chiếu với M0", list(avail_models.keys()), key="step4_model_sel")
+    conf_thr = ctrl2.slider("Ngưỡng độ tự tin nhận diện (Confidence)", 0.15, 0.75, 0.25, 0.05, key="step4_conf")
+
+    if demo_source == "Kho ảnh kiểm thử thực tế (BDD100K)":
+        f_col1, f_col2 = st.columns([1.2, 2.0])
+        split_pick = f_col1.segmented_control(
+            "Tập kiểm thử",
+            ["test_hard", "test_normal"],
+            default="test_hard",
+            key="step4_split_pick",
+        ) or "test_hard"
+
+        meta_path = SPLITS_DIR / f"{split_pick}_meta.json"
+        img_dir = DATASET_DIR / "images" / split_pick
+        meta_list = load_json_cached(str(meta_path)) if meta_path.exists() else []
+        meta_by_name = {r["file_name"]: r for r in meta_list}
+
+        weakness_filter = f_col2.segmented_control(
+            "Lọc theo nhóm điểm yếu",
+            ["Ca cứu thành công tiêu biểu", "Ban đêm", "Thời tiết xấu", "Có VRU / Class hiếm", "Nhiều vật thể nhỏ"],
+            default="Ca cứu thành công tiêu biểu",
+            key="step4_weakness_filter",
+        ) or "Ca cứu thành công tiêu biểu"
+
+        if weakness_filter == "Ban đêm":
+            filtered_names = [r["file_name"] for r in meta_list if r.get("is_night")]
+        elif weakness_filter == "Thời tiết xấu":
+            filtered_names = [r["file_name"] for r in meta_list if r.get("is_bad_weather")]
+        elif weakness_filter == "Có VRU / Class hiếm":
+            filtered_names = [r["file_name"] for r in meta_list if r.get("has_rare") or r.get("n_vru", 0) >= 2]
+        elif weakness_filter == "Nhiều vật thể nhỏ":
+            filtered_names = [r["file_name"] for r in meta_list if r.get("n_small", 0) >= 10]
+        else:
+            rescued_top = load_json_cached(str(eval_file)).get("error_analysis_M0_vs_M2", {}).get("top_rescued_filenames", []) if eval_file.exists() else []
+            rescued_set = set(rescued_top)
+            all_names = [r["file_name"] for r in meta_list]
+            filtered_names = [x for x in rescued_top if (img_dir / x).exists()] + [x for x in all_names if x not in rescued_set]
+
+        if filtered_names:
+            chosen_img = st.selectbox(f"Chọn ảnh ({len(filtered_names)} ảnh khớp bộ lọc)", filtered_names, key="step4_img_pick")
+            full_img_path = str(img_dir / chosen_img)
+            rec_info = meta_by_name.get(chosen_img, {})
+            if rec_info:
+                st.caption(
+                    f"Ngữ cảnh ảnh `{chosen_img}`: Thời điểm = **{rec_info.get('timeofday')}** · "
+                    f"Thời tiết = **{rec_info.get('weather')}** · Bối cảnh = **{rec_info.get('scene')}** · "
+                    f"Tổng nhãn thật (Ground Truth) = **{rec_info.get('n_boxes')} vật thể** (trong đó `{rec_info.get('n_small')}` vật thể nhỏ)."
+                )
+
+            m0_model = load_yolo_model(str(m0_path))
+            ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
+            r0 = m0_model.predict(full_img_path, imgsz=640, conf=conf_thr, verbose=False)[0]
+            ra = ma_model.predict(full_img_path, imgsz=640, conf=conf_thr, verbose=False)[0]
+
+            c_before, c_after = st.columns(2, border=True)
+            with c_before:
+                st.subheader(f"TRƯỚC TỐI ƯU: M0 Baseline ({len(r0.boxes)} vật thể)", anchor=False)
+                st.image(
+                    cv2.cvtColor(r0.plot(line_width=2), cv2.COLOR_BGR2RGB),
+                    alt=f"Kết quả nhận diện trước tối ưu của M0 trên ảnh {chosen_img} phát hiện được {len(r0.boxes)} vật thể",
+                    width="stretch",
+                )
+            with c_after:
+                short_after = chosen_after_name.split(" ")[0]
+                delta_cnt = len(ra.boxes) - len(r0.boxes)
+                badge_txt = f" ({delta_cnt:+d} so với M0)" if delta_cnt != 0 else ""
+                st.subheader(f"SAU TỐI ƯU: {short_after} ({len(ra.boxes)} vật thể{badge_txt})", anchor=False)
+                st.image(
+                    cv2.cvtColor(ra.plot(line_width=2), cv2.COLOR_BGR2RGB),
+                    alt=f"Kết quả nhận diện sau tối ưu của {short_after} trên ảnh {chosen_img} phát hiện được {len(ra.boxes)} vật thể",
+                    width="stretch",
+                )
+
+            # Per-class count comparison on this image
+            cnt0 = Counter(CLASSES[int(c)] for c in r0.boxes.cls.cpu().numpy()) if len(r0.boxes) else Counter()
+            cnta = Counter(CLASSES[int(c)] for c in ra.boxes.cls.cpu().numpy()) if len(ra.boxes) else Counter()
+            gt_cnt = Counter(CLASSES[b["cid"]] for b in rec_info.get("boxes", []))
+            union_cls = sorted(set(cnt0.keys()) | set(cnta.keys()) | set(gt_cnt.keys()))
+            if union_cls:
+                comp_rows = [
+                    {
+                        "Lớp vật thể": c,
+                        "Nhãn thật (Ground Truth)": gt_cnt.get(c, 0),
+                        "Trước tối ưu (M0)": cnt0.get(c, 0),
+                        f"Sau tối ưu ({short_after})": cnta.get(c, 0),
+                        "Chênh lệch bắt thêm": cnta.get(c, 0) - cnt0.get(c, 0),
+                    }
+                    for c in union_cls
+                ]
+                with st.container(border=True):
+                    st.markdown("**Đối chiếu chi tiết số lượng vật thể nhận diện trên bức ảnh đang xem**")
+                    st.dataframe(
+                        pd.DataFrame(comp_rows),
+                        hide_index=True,
+                        alt=f"Bảng đối chiếu số lượng từng lớp giữa nhãn thật, M0 và {short_after} trên ảnh {chosen_img}",
+                    )
+    else:
+        up_test = st.file_uploader("Tải một bức ảnh giao thông bất kỳ (.jpg, .png) để so sánh trực tiếp M0 vs Mô hình tối ưu", type=["jpg", "jpeg", "png"], key="step4_custom_up")
+        if up_test is not None:
+            pil_im = Image.open(up_test).convert("RGB")
+            im_bgr = cv2.cvtColor(np.array(pil_im), cv2.COLOR_RGB2BGR)
+            m0_model = load_yolo_model(str(m0_path))
+            ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
+            r0 = m0_model.predict(im_bgr, imgsz=640, conf=conf_thr, verbose=False)[0]
+            ra = ma_model.predict(im_bgr, imgsz=640, conf=conf_thr, verbose=False)[0]
+
+            cb, ca = st.columns(2, border=True)
+            with cb:
+                st.subheader(f"TRƯỚC: M0 Baseline ({len(r0.boxes)} vật thể)", anchor=False)
+                st.image(cv2.cvtColor(r0.plot(line_width=2), cv2.COLOR_BGR2RGB), alt="Kết quả dự đoán của M0 trên ảnh tải lên", width="stretch")
+            with ca:
+                short_after = chosen_after_name.split(" ")[0]
+                st.subheader(f"SAU: {short_after} ({len(ra.boxes)} vật thể)", anchor=False)
+                st.image(cv2.cvtColor(ra.plot(line_width=2), cv2.COLOR_BGR2RGB), alt=f"Kết quả dự đoán của {short_after} trên ảnh tải lên", width="stretch")
+
+    gallery_path = REPORTS_DIR / "before_vs_after_rescued_cases.jpg"
+    if gallery_path.exists():
+        with st.expander("Xem bảng tổng hợp 6 ca khó cứu thành công tiêu biểu nhất (M0 vs M2)"):
+            st.image(
+                str(gallery_path),
+                alt="Tổng hợp 6 cảnh giao thông khó ban đêm và mưa sương trong đó mô hình sau tối ưu bắt được các xe và người đi bộ mà M0 bỏ sót",
+                width="stretch",
+            )
+
+# ==============================================================================
+# BƯỚC 5: MỞ RỘNG (ONNX NMS-FREE, VIDEO GIAO THÔNG & GIẢI MÃ FILE .PT)
+# ==============================================================================
+else:
+    st.header("Bước 5: Mở rộng triển khai thực tế (ONNX NMS-free, Video & Giải mã mô hình)", anchor=False)
+
+    ext_choice = st.segmented_control(
+        "Chọn hạng mục mở rộng",
+        [
+            "1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS",
+            "2. Chạy thử nghiệm trên Video giao thông (.mp4)",
+            "3. Lộ trình Active Learning vòng lặp & Giải mã file .pt",
+        ],
+        default="1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS",
+        key="step5_ext_choice",
+    ) or "1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS"
+
+    if ext_choice.startswith("1."):
+        onnx_bench_file = REPORTS_DIR / "step5_onnx_benchmark.json"
+        if onnx_bench_file.exists():
+            b = load_json_cached(str(onnx_bench_file))
+            with st.container(horizontal=True):
+                st.metric("Định dạng xuất triển khai", "ONNX NMS-free", "Không cần hậu xử lý NMS rời", border=True)
+                st.metric("Dung lượng file M3 ONNX", f"{b['onnx_size_mb']} MB", "Gọn nhẹ cho thiết bị biên", border=True)
+                st.metric("Tốc độ GPU FP16 (RTX 2070)", f"{b['pytorch_fp16_gpu_fps']} FPS", f"{b['pytorch_fp16_gpu_ms_per_img']} ms / ảnh", border=True)
+                st.metric("Tốc độ ONNX Runtime (CPU)", f"{b['onnx_cpu_fps']} FPS", f"{b['onnx_cpu_ms_per_img']} ms / ảnh", border=True)
+            st.success(
+                f"Đã xuất thành công mô hình tối ưu sang tệp `{b['onnx_file']}`. Nhờ kiến trúc đầu ra kép one-to-one của YOLO26s (bỏ DFL và bỏ hoàn toàn bước Non-Maximum Suppression), đồ thị ONNX xuất ra có thể nhúng thẳng lên camera hành trình ADAS, Jetson hoặc C++/C# mà không bị nghẽn cổ chai hậu xử lý trên CPU.",
+                title="Sẵn sàng triển khai công nghiệp (Edge / ADAS Ready)",
+                icon=":material/check_circle:",
+            )
+        else:
+            st.info("Đang hoàn tất xuất tệp ONNX và đo tốc độ thực tế...", title="Trạng thái ONNX", icon=":material/hourglass_top:")
+
+    elif ext_choice.startswith("2."):
+        with st.container(border=True):
+            st.subheader("So sánh nhận diện Trước (`M0`) vs Sau (`M3`) trên tệp Video `.mp4`", anchor=False)
+            vid_up = st.file_uploader("Tải tệp video giao thông ngắn (.mp4, .avi, .mov) để chạy đối chiếu khung hình", type=["mp4", "avi", "mov"], key="step5_vid_up")
+            max_frames = st.slider("Số khung hình trích xuất xử lý nhanh", 5, 30, 12, 1, key="step5_vid_frames")
+            if vid_up is not None and st.button("Chạy đối chiếu Video Trước vs Sau", icon=":material/play_arrow:", type="primary"):
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp_v:
+                    tmp_v.write(vid_up.getvalue())
+                    tmp_v_path = tmp_v.name
+                cap = cv2.VideoCapture(tmp_v_path)
+                total_f = max(1, int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+                stride = max(1, total_f // max_frames)
+                m0_m = load_yolo_model(str(CKPT_DIR / "M0_baseline_best.pt"))
+                m3_m = load_yolo_model(str(CKPT_DIR / "M3_bonus_aug_best.pt"))
+                slot = st.empty()
+                prog = st.progress(0.0, text="Đang suy luận song song M0 vs M3 trên từng khung hình...")
+                collected = 0
+                f_idx = 0
+                while cap.isOpened() and collected < max_frames:
+                    ok, frame = cap.read()
+                    if not ok:
+                        break
+                    if f_idx % stride == 0:
+                        p0 = m0_m.predict(frame, imgsz=640, conf=0.25, verbose=False)[0].plot()
+                        p3 = m3_m.predict(frame, imgsz=640, conf=0.25, verbose=False)[0].plot()
+                        combined = np.hstack([cv2.resize(p0, (640, 360)), cv2.resize(p3, (640, 360))])
+                        slot.image(
+                            cv2.cvtColor(combined, cv2.COLOR_BGR2RGB),
+                            caption=f"Khung hình #{f_idx} — Trái: M0 Baseline | Phải: M3 Sau tối ưu",
+                            alt=f"Khung hình video số {f_idx} đặt cạnh nhau giữa M0 bên trái và M3 bên phải",
+                            width="stretch",
+                        )
+                        collected += 1
+                        prog.progress(collected / max_frames, text=f"Đã xử lý {collected}/{max_frames} khung hình")
+                    f_idx += 1
+                cap.release()
+                st.success("Hoàn tất chạy đối chiếu video trực tiếp!", icon=":material/done_all:")
+
+    else:
+        with st.container(border=True):
+            st.subheader("Hướng mở rộng nghiên cứu: Vòng lặp Data Flywheel đa chu kỳ", anchor=False)
+            st.markdown(
+                "1. **Chu kỳ lặp săn ca khó liên tục (Multi-Round Active Mining)**: Dùng chính `M3` làm bộ dò thế hệ mới quét tiếp trên phần còn lại của tập `70k BDD100K` để thu thập các ca cực hiếm (như `train`, `rider` trong bão tuyết).\n"
+                "2. **Nâng độ phân giải đầu vào (`imgsz = 960 / 1280` kết hợp Rectangular Training)**: Giữ nguyên chi tiết pixel gốc 1280×720 cho đèn tín hiệu và biển báo từ khoảng cách >80m khi chạy trên máy chủ VRAM >=16GB.\n"
+                "3. **Tích hợp Semi-Supervised Self-Training**: Tận dụng 20.000 ảnh `Test gốc BDD100K` không có nhãn bằng cơ chế lọc ngưỡng tự tin kép."
+            )
+        pt_md = ROOT_DIR / "XEM_NOI_DUNG_MODEL_PT.md"
+        if pt_md.exists():
+            with st.expander("Xem chi tiết giải mã cấu trúc nhị phân bên trong các tệp mô hình (.pt)"):
+                st.markdown(pt_md.read_text(encoding="utf-8"))

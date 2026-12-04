@@ -1,0 +1,31 @@
+{
+  "domain_gap_mAP50_pct": -5.76,
+  "small_vs_large_gap_pct": -41.13,
+  "weakest_classes": [
+    {
+      "class": "train",
+      "test_hard_AP50_pct": 0.0,
+      "train_boxes": 19
+    },
+    {
+      "class": "bike",
+      "test_hard_AP50_pct": 27.24,
+      "train_boxes": 320
+    },
+    {
+      "class": "rider",
+      "test_hard_AP50_pct": 32.2,
+      "train_boxes": 232
+    },
+    {
+      "class": "motor",
+      "test_hard_AP50_pct": 36.96,
+      "train_boxes": 121
+    },
+    {
+      "class": "truck",
+      "test_hard_AP50_pct": 45.24,
+      "train_boxes": 1517
+    }
+  ]
+}

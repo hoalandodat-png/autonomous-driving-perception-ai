@@ -1,0 +1,10 @@
+{
+  "onnx_file": "F:\\ĐỀ TÀI\\checkpoints\\M3_bonus_aug_best.onnx",
+  "onnx_size_mb": 36.4,
+  "pytorch_fp16_gpu_ms_per_img": 35.0,
+  "pytorch_fp16_gpu_fps": 28.6,
+  "onnx_cpu_ms_per_img": 257.36,
+  "onnx_cpu_fps": 3.9,
+  "nms_free_end2end": true,
+  "device_gpu": "NVIDIA GeForce RTX 2070"
+}

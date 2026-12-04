@@ -1,0 +1,17 @@
+# M35 Stage 4 Fine-Tuning Config: ft_m2_hard_replay
+train: F:/ĐỀ TÀI/data/splits/ft_m2_hard_replay.txt
+val: F:/ĐỀ TÀI/data/splits/val.txt
+test: F:/ĐỀ TÀI/data/splits/test_hard.txt
+
+nc: 10
+names:
+  0: person
+  1: rider
+  2: car
+  3: truck
+  4: bus
+  5: train
+  6: motor
+  7: bike
+  8: traffic light
+  9: traffic sign

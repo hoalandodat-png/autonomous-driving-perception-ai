@@ -1,0 +1,101 @@
+{
+  "zero_leakage_verified": true,
+  "total_images": 12000,
+  "splits": {
+    "train_base": {
+      "count": 3500,
+      "sha256_filenames": "ca3885abfb60e1e95ef866a68e7768962846a2e83f7df8fa4ee5da9d03086231",
+      "night_pct": 40.54,
+      "bad_weather_pct": 15.91,
+      "avg_small_boxes": 10.2,
+      "class_box_counts": {
+        "person": 4566,
+        "rider": 232,
+        "car": 35517,
+        "truck": 1517,
+        "bus": 588,
+        "train": 19,
+        "motor": 121,
+        "bike": 320,
+        "traffic light": 9370,
+        "traffic sign": 12198
+      }
+    },
+    "mining_pool": {
+      "count": 5500,
+      "sha256_filenames": "a69d0291177a3b7e6110c7df303aa7040ac2aee95c9d92563e9d2bbc66cab187",
+      "night_pct": 25.02,
+      "bad_weather_pct": 9.69,
+      "avg_small_boxes": 7.62,
+      "class_box_counts": {
+        "person": 5384,
+        "rider": 229,
+        "car": 47496,
+        "truck": 2364,
+        "bus": 527,
+        "train": 6,
+        "motor": 160,
+        "bike": 368,
+        "traffic light": 10378,
+        "traffic sign": 15972
+      }
+    },
+    "val": {
+      "count": 1000,
+      "sha256_filenames": "38d4e5a36a44793235f1c0dc89c14b201de66f4c6ad531726dfc0fc558d7687c",
+      "night_pct": 29.8,
+      "bad_weather_pct": 9.5,
+      "avg_small_boxes": 8.65,
+      "class_box_counts": {
+        "person": 1099,
+        "rider": 62,
+        "car": 9269,
+        "truck": 436,
+        "bus": 175,
+        "train": 6,
+        "motor": 37,
+        "bike": 95,
+        "traffic light": 2144,
+        "traffic sign": 3187
+      }
+    },
+    "test_normal": {
+      "count": 1000,
+      "sha256_filenames": "6a0b367cf884084d3369ca83a0ce23aff7272882938d4365af95bffa36219e3c",
+      "night_pct": 0.0,
+      "bad_weather_pct": 0.0,
+      "avg_small_boxes": 3.78,
+      "class_box_counts": {
+        "person": 694,
+        "rider": 33,
+        "car": 6095,
+        "truck": 481,
+        "bus": 155,
+        "train": 3,
+        "motor": 52,
+        "bike": 65,
+        "traffic light": 736,
+        "traffic sign": 2058
+      }
+    },
+    "test_hard": {
+      "count": 1000,
+      "sha256_filenames": "1a3c48e581ff325354c62fa2081aaa9012082fdaed6110b3df9b6f3cea424b55",
+      "night_pct": 42.2,
+      "bad_weather_pct": 18.1,
+      "avg_small_boxes": 11.71,
+      "class_box_counts": {
+        "person": 1452,
+        "rider": 100,
+        "car": 10946,
+        "truck": 437,
+        "bus": 164,
+        "train": 5,
+        "motor": 54,
+        "bike": 132,
+        "traffic light": 3321,
+        "traffic sign": 3919
+      }
+    }
+  }
+}

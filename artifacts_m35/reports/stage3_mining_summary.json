@@ -1,0 +1,26 @@
+{
+  "qc_report": {
+    "pool_total": 5500,
+    "cvat_qc_reviewed": 200,
+    "quarantined_noisy_frames": 0,
+    "repaired_missing_gt_frames": 11,
+    "repaired_missing_gt_boxes": 11,
+    "clean_candidates_remaining": 5500,
+    "cvat_xml_path": "F:\\ĐỀ TÀI\\artifacts_m35\\cvat_qc\\cvat_top200_qc_annotations.xml"
+  },
+  "stratified_hard_1200_buckets": {
+    "night_30pct": 360,
+    "weather_20pct": 240,
+    "vru_rare_30pct": 360,
+    "small_occ_20pct": 240
+  },
+  "ablation_manifest_sizes": {
+    "ft_m_rand": 1200,
+    "ft_m_rand_replay": 1550,
+    "ft_m1_hard_only": 1200,
+    "ft_m2_hard_replay": 1550,
+    "ft_m3_bonus_aug": 1790
+  },
+  "avg_hardness_pool": 1.0151,
+  "avg_hardness_selected_1200": 1.8253
+}
