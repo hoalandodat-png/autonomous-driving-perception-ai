@@ -1,4 +1,15 @@
-"""Extract human-readable architecture, metadata, and weights summary from binary PyTorch (.pt) files."""
+"""
+================================================================================
+TIỆN ÍCH GIẢI MÃ CẤU TRÚC FILE NHỊ PHÂN MÔ HÌNH PYTORCH (.PT)
+================================================================================
+Vai trò:
+- Các tệp trọng số `.pt` (`yolo26s.pt`, `M0_baseline_best.pt`, `M3_bonus_aug_best.pt`...)
+  được lưu dưới dạng nén nhị phân ZIP/Pickle nên không thể đọc trực tiếp như văn bản.
+- Script này đọc nội dung bên trong từng file `.pt` và kết xuất ra tài liệu tiếng Việt
+  `XEM_NOI_DUNG_MODEL_PT.md` gồm: dung lượng, ngày lưu, tổng số tham số, kiểu dữ liệu
+  tensor (FP16/FP32), danh sách class, cấu hình train và bảng kiến trúc từng tầng mạng.
+================================================================================
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,19 +20,21 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
+    """Đọc toàn bộ file .pt trong dự án và xuất báo cáo Markdown đọc được trên IDE."""
     lines = [
         "# Nội dung Giải mã Các File Mô hình Nhị phân (`.pt`)\n",
         "> **Lưu ý:** File `.pt` (PyTorch Checkpoint) là định dạng nén nhị phân (ZIP + Pickle Tensor) chứa hàng triệu con số thực FP16/FP32 của mạng nơ-ron. Mở trực tiếp `.pt` bằng trình soạn thảo chữ sẽ hiện ký tự máy (`PK`, `NUL`, `ETX`). File này giải mã toàn bộ nội dung bên trong để bạn đọc trực tiếp trên IDE.\n",
     ]
 
+    # Quét file gốc yolo26s.pt và toàn bộ các checkpoint đã huấn luyện trong thư mục checkpoints/
     pt_files = [ROOT_DIR / "yolo26s.pt"] + sorted((ROOT_DIR / "checkpoints").glob("*.pt"))
     for pt_path in pt_files:
         if not pt_path.exists():
             continue
+        # Nạp từ điển dữ liệu của checkpoint lên bộ nhớ CPU để trích xuất metadata
         ckpt = torch.load(str(pt_path), map_location="cpu", weights_only=False)
         model_obj = ckpt.get("model", None)
         names = getattr(model_obj, "names", {})
-        epoch = ckpt.get("epoch", "Pretrained")
         best_fitness = ckpt.get("best_fitness", None)
         date_str = ckpt.get("date", "N/A")
         train_args = ckpt.get("train_args", {})
@@ -45,7 +58,7 @@ def main() -> None:
             )
         lines.append("")
 
-    # Detailed Layer-by-Layer table for M2_hard_replay_best.pt (or yolo26s.pt)
+    # Liệt kê chi tiết từng tầng (Layer-by-Layer) của kiến trúc mạng YOLO26s
     ref_pt = ROOT_DIR / "checkpoints" / "M2_hard_replay_best.pt"
     if not ref_pt.exists():
         ref_pt = ROOT_DIR / "yolo26s.pt"

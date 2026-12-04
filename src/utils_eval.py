@@ -1,10 +1,20 @@
 """
-Unified Evaluation & Box-Matching Engine for Pipeline M35 (BDD100K + YOLO26s).
-Computes:
-- Official Ultralytics val metrics: mAP@50, mAP@50-95, Precision, Recall, Per-class AP
-- Scale-decomposed COCO-style AP_small (<32^2 px), AP_medium (32^2..96^2), AP_large (>96^2)
-- Slice-based metrics: Night mAP@50 & Recall, Adverse-Weather Recall, VRU Recall & mAP@50
-- Instance-level TP / FP / FN matching for Hardness Score & Before-vs-After Error Analysis
+================================================================================
+BỘ ĐO LƯỜNG CHUNG & GHÉP CẶP HỘP GIỚI HẠN (UNIFIED EVALUATION ENGINE) — M35
+================================================================================
+Vai trò của module:
+Cung cấp các phép đo chuẩn mực thống nhất cho cả Giai đoạn 2 (BEFORE), Giai đoạn 3
+(Săn ca khó) và Giai đoạn 5 (AFTER):
+1. Chỉ số chính thức từ Ultralytics `val()`: `mAP@50`, `mAP@50-95`, `Precision`, `Recall`
+   và `AP` chi tiết cho từng lớp trong 10 lớp BDD100K.
+2. Phân rã độ chính xác theo kích thước đối tượng chuẩn COCO (101 điểm nội suy):
+   - `AP_small`  (diện tích < 32^2 px)
+   - `AP_medium` (diện tích từ 32^2 đến 96^2 px)
+   - `AP_large`  (diện tích > 96^2 px)
+3. Phân rã theo lát cắt điều kiện khó: `Night mAP@50` (ban đêm) và `VRU mAP@50` (nhóm dễ tổn thương).
+4. Đếm thực tế số ca Đúng (`TP`), Nhầm (`FP`), Bỏ sót (`FN`) tại ngưỡng vận hành cố định
+   `conf = 0.25, IoU = 0.50` để phục vụ phân tích lỗi trực quan Trước vs. Sau.
+================================================================================
 """
 from __future__ import annotations
 
@@ -28,7 +38,7 @@ from config import (
 
 
 def compute_iou_matrix(boxes1: np.ndarray, boxes2: np.ndarray) -> np.ndarray:
-    """Compute pairwise IoU between boxes1 [N, 4] and boxes2 [M, 4] in xyxy pixel format."""
+    """Tính ma trận chồng lấp IoU (Intersection over Union) từng đôi giữa mảng [N, 4] và [M, 4] (tọa độ xyxy)."""
     if len(boxes1) == 0 or len(boxes2) == 0:
         return np.zeros((len(boxes1), len(boxes2)), dtype=np.float32)
 
@@ -37,7 +47,6 @@ def compute_iou_matrix(boxes1: np.ndarray, boxes2: np.ndarray) -> np.ndarray:
     x2 = np.minimum(boxes1[:, None, 2], boxes2[None, :, 2])
     y2 = np.minimum(boxes1[:, None, 3], boxes2[None, :, 3])
 
-    # IoU là diện tích giao chia cho diện tích hợp của hai box.
     inter = np.maximum(0.0, x2 - x1) * np.maximum(0.0, y2 - y1)
     area1 = np.maximum(0.0, (boxes1[:, 2] - boxes1[:, 0]) * (boxes1[:, 3] - boxes1[:, 1]))
     area2 = np.maximum(0.0, (boxes2[:, 2] - boxes2[:, 0]) * (boxes2[:, 3] - boxes2[:, 1]))
@@ -46,11 +55,11 @@ def compute_iou_matrix(boxes1: np.ndarray, boxes2: np.ndarray) -> np.ndarray:
 
 
 def compute_voc_coco_ap(recall: np.ndarray, precision: np.ndarray) -> float:
-    """101-point interpolated COCO Average Precision."""
+    """Tính diện tích dưới đường cong Precision-Recall theo chuẩn nội suy 101 điểm của COCO."""
     mrec = np.concatenate(([0.0], recall, [1.0]))
     mpre = np.concatenate(([1.0], precision, [0.0]))
+    # Làm trơn đường cong Precision đơn điệu giảm dần từ phải sang trái
     mpre = np.flip(np.maximum.accumulate(np.flip(mpre)))
-    # Hàm hiện nội suy tuyến tính và lấy tích phân hình thang trên 101 mốc Recall.
     x = np.linspace(0, 1, 101)
     return float(np.trapezoid(np.interp(x, mrec, mpre), x))
 
@@ -63,8 +72,10 @@ def compute_subset_map(
     iou_thresholds: list[float] | None = None,
 ) -> dict[str, float]:
     """
-    Compute COCO-style mAP@50 and mAP@50-95 over a specific subset of images, object scales, or classes.
-    Uses standard COCO area ignore logic so predictions matching out-of-scale GT boxes are not penalized as FP.
+    Tính chỉ số mAP@50 và mAP@50-95 trên một tập con ảnh, một dải kích thước (ví dụ: vật thể nhỏ)
+    hoặc một nhóm lớp cụ thể (ví dụ: VRU).
+    Áp dụng quy tắc 'ignore region' chuẩn của COCO để các dự đoán khớp với nhãn thật nằm ngoài
+    dải kích thước đang xét không bị phạt oan thành dương tính giả (False Positive).
     """
     if iou_thresholds is None:
         iou_thresholds = [round(0.50 + 0.05 * i, 2) for i in range(10)]
@@ -85,8 +96,6 @@ def compute_subset_map(
                 x, y, w, h = b["bbox_xywh"]
                 area = w * h
                 ignore = False
-                # Khi tính AP theo kích thước, đánh dấu nhãn ngoài nhóm để bỏ qua lúc
-                # tính điểm.
                 if area_range is not None and not (area_range[0] <= area < area_range[1]):
                     ignore = True
                 c_boxes.append([x, y, x + w, y + h])
@@ -101,8 +110,8 @@ def compute_subset_map(
         if n_pos == 0:
             continue
 
-        # Gather all predictions of class cid across records
-        all_preds: list[tuple[float, str, np.ndarray]] = []
+        # Gom toàn bộ dự đoán thuộc lớp `cid` và sắp xếp giảm dần theo độ tự tin (confidence)
+        all_preds: list[tuple[float, str, np.ndarray, float]] = []
         for rec in records:
             fname = rec["file_name"]
             p = preds_by_file.get(fname)
@@ -138,7 +147,7 @@ def compute_subset_map(
                     continue
 
                 ious = compute_iou_matrix(pbox[None, :], gboxes)[0]
-                # Prefer non-ignored unmatched GT first, then ignored GT
+                # Ưu tiên ghép với hộp nhãn thật chưa ghép thuộc đúng dải kích thước trước
                 best_iou = -1.0
                 best_g = -1
                 for g_idx in range(len(gboxes)):
@@ -189,7 +198,10 @@ def operational_error_tally(
     conf_thresh: float = 0.25,
     iou_thresh: float = 0.50,
 ) -> dict[str, Any]:
-    """Count exact TP, FP, FN, VRU Recall, Small Recall, and Night Recall at operational conf=0.25."""
+    """
+    Thống kê chi tiết số ca bắt trúng (TP), bắt nhầm (FP), bỏ sót (FN) và tỉ lệ phát hiện (Recall)
+    của nhóm VRU, vật thể nhỏ, bị che khuất, ban đêm tại ngưỡng vận hành thực tế `conf = 0.25`.
+    """
     total_gt = 0
     total_tp = 0
     total_fp = 0
@@ -198,7 +210,6 @@ def operational_error_tally(
     night_gt, night_tp = 0, 0
     occ_gt, occ_tp = 0, 0
 
-    # Lưu TP, FP, FN theo ảnh tại ngưỡng confidence và IoU cố định để phân tích lỗi.
     per_image_outcome: dict[str, dict[str, int]] = {}
 
     for rec in records:
@@ -213,7 +224,7 @@ def operational_error_tally(
         pconfs = p["conf"][keep]
         pcls = p["cls"][keep]
 
-        # Sort predictions descending by confidence
+        # Sắp xếp dự đoán giảm dần theo độ tự tin trước khi ghép cặp tham lam (Greedy IoU Matching)
         order = np.argsort(-pconfs)
         pboxes = pboxes[order]
         pcls = pcls[order]
@@ -300,10 +311,8 @@ def evaluate_checkpoint_full(
     tag: str,
     save_preds_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Run both official Ultralytics val() and fine-grained scale/slice evaluation on a frozen test set."""
+    """Chạy kết hợp cả `model.val()` chuẩn Ultralytics và bộ phân tích chuyên sâu theo kích thước/ngữ cảnh."""
     model = YOLO(str(weights_path))
-    # Lấy mAP, Precision, Recall và AP theo lớp do Ultralytics tính trên manifest test.
-    # Hai lời gọi val và predict dùng chế độ NMS mặc định của Ultralytics.
     val_res = model.val(
         data=str(yaml_path),
         split="test",
@@ -325,8 +334,7 @@ def evaluate_checkpoint_full(
         per_class_ap50[cname] = round(float(ap50_arr[idx_pos]), 4)
         per_class_ap50_95[cname] = round(float(ap_arr[idx_pos]), 4)
 
-    # Run batched prediction at conf=0.005 for COCO AP_small / slice breakdown + operational error analysis
-    # Chạy dự đoán theo metadata test để tính AP theo kích thước, cảnh đêm và nhóm VRU.
+    # Chạy dự đoán theo lô ở ngưỡng thấp conf=0.01 để phục vụ tính đường cong COCO AP_small và đếm lỗi
     records = json.loads(split_meta_path.read_text(encoding="utf-8"))
     img_paths = [str(img_dir / r["file_name"]) for r in records]
 
@@ -369,7 +377,6 @@ def evaluate_checkpoint_full(
 
     if save_preds_path is not None:
         save_preds_path.parent.mkdir(parents=True, exist_ok=True)
-        # Tệp này lưu số đếm TP, FP, FN theo ảnh để giai đoạn 5 đối chiếu trước và sau.
         save_preds_path.write_text(json.dumps(per_image, indent=2), encoding="utf-8")
 
     return {

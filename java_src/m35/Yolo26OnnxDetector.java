@@ -57,6 +57,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
     private final OrtSession session;
     private final String inputName;
 
+    /**
+     * Khởi tạo phiên làm việc ONNX Runtime từ đường dẫn tệp mô hình (.onnx).
+     * Bật tối ưu hóa đồ thị mức cao nhất (ALL_OPT) và tận dụng đa luồng CPU.
+     */
     public Yolo26OnnxDetector(Path onnxModelPath) throws OrtException {
         this.env = OrtEnvironment.getEnvironment();
         OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
@@ -66,6 +70,13 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         this.inputName = session.getInputNames().iterator().next();
     }
 
+    /**
+     * Thực hiện suy luận nhận diện đối tượng trên một khung hình BufferedImage:
+     * Bước 1: Co giãn ảnh giữ nguyên tỉ lệ khung hình (Letterbox 640x640, viền xám RGB 114).
+     * Bước 2: Chuẩn hóa điểm ảnh từ [0..255] sang mảng thực [0.0..1.0] theo thứ tự kênh NCHW.
+     * Bước 3: Chạy đồ thị ONNX và giải mã tọa độ hộp dự đoán ngược về kích thước ảnh gốc.
+     * Bước 4: Lọc chồng lấp theo từng lớp (Class-Aware IoU Filter) và trả về danh sách kết quả kèm độ trễ (ms).
+     */
     public InferenceResult predict(BufferedImage image, float confThresh, float iouThresh) throws OrtException {
         long t0 = System.nanoTime();
 
@@ -156,6 +167,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         return new InferenceResult(finalBoxes, elapsedMs);
     }
 
+    /**
+     * Thuật toán lọc hộp trùng lặp theo từng lớp đối tượng (Class-Aware Greedy Filtering):
+     * Sắp xếp hộp dự đoán giảm dần theo độ tự tin và loại bỏ các hộp cùng lớp bị đè lên nhau quá ngưỡng IoU.
+     */
     private static List<Detection> classAwareFilter(List<Detection> candidates, float iouThresh) {
         candidates.sort(Comparator.comparingDouble(Detection::confidence).reversed());
         List<Detection> kept = new ArrayList<>();
@@ -188,6 +203,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         return Math.max(lo, Math.min(hi, val));
     }
 
+    /**
+     * Vẽ trực quan các hộp giới hạn (Bounding Boxes) và nhãn tên lớp + phần trăm độ tự tin
+     * lên bản sao của ảnh gốc với chế độ khử răng cưa (Anti-Aliasing) sắc nét của Java2D.
+     */
     public static BufferedImage renderDetections(BufferedImage src, List<Detection> detections) {
         BufferedImage canvas = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = canvas.createGraphics();

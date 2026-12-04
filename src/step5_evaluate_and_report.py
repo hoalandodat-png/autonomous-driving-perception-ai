@@ -1,6 +1,20 @@
 """
-Stage 5: Fair AFTER Evaluation across all Models (M0 vs M_rand vs M_rand_replay vs M1 vs M2 vs M3),
-Hypothesis Verification (H1, H2, H3), Instance-Level Before/After Error Analysis, Charts & Final Report.
+================================================================================
+GIAI ĐOẠN 5: ĐÁNH GIÁ TỔNG HỢP SAU TỐI ƯU (AFTER), KIỂM ĐỊNH GIẢ THUYẾT (H1–H3)
+             & PHÂN TÍCH LỖI TRỰC QUAN TRƯỚC VS. SAU
+================================================================================
+Vai trò của module:
+1. Đo lường đồng loạt cả 6 mô hình (`M0`, `M_rand`, `M_rand_replay`, `M1`, `M2`, `M3`)
+   trên cùng bộ kiểm thử đóng băng `Test-Hard (1.000)` và `Test-Normal (1.000)`.
+2. Xuất bảng tổng hợp `final_ablation_metrics.csv` kèm độ lệch chống quên bài cũ
+   (`Forgetting_Delta_Normal_mAP50_95`).
+3. Vẽ 3 biểu đồ khoa học chất lượng cao:
+   - `ablation_bar_chart.png`      : So sánh mAP@50, Recall, AP_small và điểm Normal.
+   - `stability_vs_plasticity.png` : Biểu đồ kiểm chứng không xảy ra Catastrophic Forgetting.
+   - `per_class_ap50_delta.png`    : Độ chênh lệch AP@50 của từng lớp giữa M2 và M0.
+4. Đối chiếu từng ảnh giữa M0 và M2 trên `Test-Hard` để đếm chính xác số vật thể bị sót
+   được cứu sống (`FN -> TP`) và kết xuất ảnh ghép 6 ca tiêu biểu `before_vs_after_rescued_cases.jpg`.
+================================================================================
 """
 from __future__ import annotations
 
@@ -25,6 +39,7 @@ from config import (
 )
 from utils_eval import evaluate_checkpoint_full
 
+# Danh sách toàn bộ 6 mô hình đưa lên bàn cân đánh giá công bằng ở Giai đoạn 5
 MODEL_SPECS = [
     ("M0_Baseline", "M0_baseline_best.pt"),
     ("M_rand", "M_rand_best.pt"),
@@ -36,10 +51,10 @@ MODEL_SPECS = [
 
 
 def render_charts(df: pd.DataFrame, all_res: dict[str, Any]) -> None:
-    """Generate clean scientific charts for Ablation, Stability-Plasticity Trade-off, and Per-Class Gains."""
+    """Vẽ bộ 3 biểu đồ trực quan phục vụ báo cáo khóa luận và giao diện Dashboard."""
     plt.style.use("seaborn-v0_8-whitegrid")
 
-    # 1. Grouped Bar Chart: Test-Hard mAP@50, AP_small@50, Recall & Test-Normal mAP@50
+    # 1. Biểu đồ cột nhóm: Đối chiếu hiệu năng miền khó & độ giữ vững miền thường
     fig, ax = plt.subplots(figsize=(12, 6))
     x = np.arange(len(df))
     w = 0.20
@@ -57,7 +72,7 @@ def render_charts(df: pd.DataFrame, all_res: dict[str, Any]) -> None:
     fig.savefig(REPORTS_DIR / "ablation_bar_chart.png", dpi=180)
     plt.close(fig)
 
-    # 2. Stability vs Plasticity Scatter Plot
+    # 2. Biểu đồ phân tán 2 chiều: Độ dẻo học miền mới (Plasticity) vs. Độ bền nhớ bài cũ (Stability)
     fig, ax = plt.subplots(figsize=(8, 6))
     colors = ["#64748b", "#94a3b8", "#0ea5e9", "#ef4444", "#10b981", "#f59e0b"]
     for idx, row in df.iterrows():
@@ -82,7 +97,7 @@ def render_charts(df: pd.DataFrame, all_res: dict[str, Any]) -> None:
     fig.savefig(REPORTS_DIR / "stability_vs_plasticity.png", dpi=180)
     plt.close(fig)
 
-    # 3. Per-class AP@50 Delta (M2 vs M0 on Test-Hard)
+    # 3. Biểu đồ thanh ngang: Độ cải thiện AP@50 từng lớp trên Test-Hard (M2 trừ M0)
     if "M0_Baseline" in all_res and "M2_Hard_Replay" in all_res:
         m0_pc = all_res["M0_Baseline"]["test_hard"]["per_class_AP50"]
         m2_pc = all_res["M2_Hard_Replay"]["test_hard"]["per_class_AP50"]
@@ -106,7 +121,7 @@ def render_before_after_rescued_gallery(
     m0_per_img: dict[str, Any],
     m2_per_img: dict[str, Any],
 ) -> dict[str, Any]:
-    """Compare M0 vs M2 per image on Test-Hard, quantify rescued FN->TP cases, and draw visual comparison grid."""
+    """Đếm số vật thể cứu sống (FN -> TP) trên từng ảnh Test-Hard và ghép ảnh trực quan 6 ca tiêu biểu nhất."""
     rescued_rank = []
     total_fn_before = 0
     total_fn_after = 0
@@ -114,7 +129,6 @@ def render_before_after_rescued_gallery(
     total_fp_after = 0
     improved_images = 0
 
-    # So sánh chênh lệch TP và FP theo từng ảnh để chọn ví dụ minh họa M0–M2.
     for fname, b_stat in m0_per_img.items():
         a_stat = m2_per_img.get(fname)
         if not a_stat:
@@ -186,13 +200,13 @@ def render_before_after_rescued_gallery(
 
 
 def main() -> None:
+    """Thực thi Giai đoạn 5: Đánh giá toàn bộ 6 mô hình, vẽ biểu đồ và lưu báo cáo cuối cùng."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     ckpt_dir = ROOT_DIR / "checkpoints"
 
     all_results: dict[str, Any] = {}
     table_rows: list[dict[str, Any]] = []
 
-    # Đánh giá từng checkpoint trên cùng hai bộ test để so sánh các nhánh.
     for label, ckpt_name in MODEL_SPECS:
         w_path = ckpt_dir / ckpt_name
         if not w_path.exists():
@@ -235,7 +249,6 @@ def main() -> None:
         })
 
     df = pd.DataFrame(table_rows)
-    # Dùng mAP@50–95 của M0 trên Test-Normal làm mốc đo độ thay đổi sau fine-tuning.
     m0_norm_map = float(df.loc[df["Model"] == "M0_Baseline", "Normal_mAP50_95"].iloc[0])
     df["Forgetting_Delta_Normal_mAP50_95"] = (df["Normal_mAP50_95"] - m0_norm_map).round(4)
 
@@ -253,7 +266,7 @@ def main() -> None:
         m2_per_img=m2_pi,
     )
 
-    # Verify the 3 Core Hypotheses automatically
+    # Đối chiếu tự động 3 giả thuyết nghiên cứu cốt lõi H1, H2, H3
     m0_h = all_results["M0_Baseline"]["test_hard"]
     m2_h = all_results["M2_Hard_Replay"]["test_hard"]
     mr_h = all_results["M_rand"]["test_hard"]
@@ -262,7 +275,6 @@ def main() -> None:
     m2_n = all_results["M2_Hard_Replay"]["test_normal"]
 
     hypotheses = {
-        # H1 yêu cầu mAP@50–95 và Recall của M2 cùng tăng trên Test-Hard.
         "H1_Hard_Set_Gain_M2_vs_M0": {
             "passed": bool(m2_h["mAP50_95"] > m0_h["mAP50_95"] and m2_h["Recall"] > m0_h["Recall"]),
             "delta_mAP50": round(m2_h["mAP50"] - m0_h["mAP50"], 4),
@@ -270,15 +282,12 @@ def main() -> None:
             "delta_Recall": round(m2_h["Recall"] - m0_h["Recall"], 4),
             "delta_AP_small_50": round(m2_h["AP_small_50"] - m0_h["AP_small_50"], 4),
         },
-        # H2 so sánh M2 với hai đối chứng. M_rand_replay có cùng số ảnh mới và ảnh
-        # Replay với M2.
         "H2_Hard_Mining_Beats_Random_Control": {
             "passed_vs_M_rand": bool(m2_h["mAP50_95"] > mr_h["mAP50_95"]),
             "passed_vs_M_rand_replay_fair": bool(m2_h["mAP50_95"] > mrr_h["mAP50_95"]),
             "delta_vs_M_rand_mAP50_95": round(m2_h["mAP50_95"] - mr_h["mAP50_95"], 4),
             "delta_vs_M_rand_replay_mAP50_95": round(m2_h["mAP50_95"] - mrr_h["mAP50_95"], 4),
         },
-        # H3 cho phép mAP@50–95 trên Test-Normal giảm tối đa 0,5 điểm phần trăm.
         "H3_No_Catastrophic_Forgetting_TestNormal": {
             "passed": bool((m2_n["mAP50_95"] - m0_n["mAP50_95"]) >= -0.005),
             "delta_Normal_mAP50": round(m2_n["mAP50"] - m0_n["mAP50"], 4),

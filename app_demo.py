@@ -38,21 +38,28 @@ st.set_page_config(
 
 @st.cache_resource(max_entries=4)
 def load_yolo_model(ckpt_path: str) -> YOLO:
+    """Nạp trọng số mô hình YOLO vào bộ nhớ đệm tài nguyên (chỉ nạp 1 lần, không nạp lại khi đổi ảnh)."""
     return YOLO(ckpt_path)
 
 
 @st.cache_data
 def load_json_cached(path_str: str) -> dict[str, Any] | list[Any]:
+    """Đọc và lưu đệm nội dung tệp JSON kết quả đánh giá để tăng tốc độ chuyển đổi giao diện."""
     return json.loads(Path(path_str).read_text(encoding="utf-8"))
 
 
 @st.cache_data
 def load_ablation_csv(path_str: str) -> pd.DataFrame:
+    """Đọc bảng kết quả thực nghiệm đối chứng CSV vào DataFrame có lưu đệm."""
     return pd.read_csv(path_str)
 
 
 @st.cache_data
 def analyze_image_folder_sample(folder_str: str, limit: int = 80) -> pd.DataFrame:
+    """
+    Quét mẫu các tệp ảnh trong thư mục được chọn, tính toán độ sáng trung bình (Grayscale Mean)
+    và độ sắc nét bằng phương sai toán tử đạo hàm bậc hai Laplacian để phân loại ảnh sạch / mờ / tối.
+    """
     folder = Path(folder_str)
     rows = []
     for p in sorted(folder.glob("*.jpg"))[:limit]:
@@ -85,6 +92,11 @@ def analyze_image_folder_sample(folder_str: str, limit: int = 80) -> pd.DataFram
 
 
 def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.ndarray | None]:
+    """
+    Kiểm tra trực tiếp luồng byte của tệp ảnh do người dùng kéo-thả lên trình duyệt:
+    - Giải mã ảnh qua bộ đệm bộ nhớ (không cần ghi tạm ra ổ cứng).
+    - Đánh giá kích thước, dung lượng, độ sáng và độ nét để kết luận tệp Đạt hay Cảnh báo/Loại bỏ.
+    """
     arr = np.frombuffer(data, dtype=np.uint8)
     im = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if im is None:

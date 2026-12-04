@@ -193,6 +193,10 @@ public class M35TrafficVisionApp extends JFrame {
         reloadImageList();
     }
 
+    /**
+     * Tải lại danh sách tệp ảnh từ thư mục kiểm thử tương ứng (`test_hard` hoặc `test_normal`),
+     * ưu tiên đưa 6 ca cứu thành công tiêu biểu nhất lên đầu danh sách để dễ dàng quan sát ngay khi mở app.
+     */
     private void reloadImageList() {
         imageCombo.removeAllItems();
         String folderName = splitCombo.getSelectedIndex() == 0 ? "test_hard" : "test_normal";
@@ -251,6 +255,10 @@ public class M35TrafficVisionApp extends JFrame {
         }
     }
 
+    /**
+     * Chạy đồng thời cả 2 mô hình ONNX (`M0` Trước tối ưu và `M3` Sau tối ưu) trên bức ảnh đang chọn,
+     * cập nhật song song 2 khung hiển thị ảnh, thời gian xử lý (ms / FPS) và bảng thống kê từng lớp ở đáy cửa sổ.
+     */
     private void runComparison() {
         Path targetPath = currentExternalImage != null ? currentExternalImage : (Path) imageCombo.getSelectedItem();
         if (targetPath == null || !Files.exists(targetPath)) {
@@ -333,6 +341,10 @@ public class M35TrafficVisionApp extends JFrame {
         return scaled;
     }
 
+    /**
+     * Chế độ kiểm thử dòng lệnh không giao diện (`--cli` / `--test`):
+     * Dùng để kiểm tra nhanh tốc độ suy luận và kết xuất tệp ảnh đối chiếu mẫu ra thư mục báo cáo.
+     */
     private static void runCliVerification(Path rootDir) throws Exception {
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
         Path m3Path = rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");

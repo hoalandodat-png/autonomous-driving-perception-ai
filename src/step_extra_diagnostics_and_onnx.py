@@ -1,6 +1,16 @@
 """
-Generate Step 2 Weakness Diagnosis Charts (M0 Bottlenecks) and Step 5 Extensions
-(Native End-to-End NMS-free ONNX Export + Latency/FPS Benchmark).
+================================================================================
+MODULE BỔ TRỢ BƯỚC 2 & BƯỚC 5: CHẨN ĐOÁN ĐIỂM YẾU M0 & XUẤT ONNX NMS-FREE
+================================================================================
+Vai trò:
+1. Xây dựng biểu đồ trực quan `m0_weakness_diagnosis.png` phục vụ Bước 2:
+   - Biểu đồ trái: Xếp hạng 10 lớp từ điểm AP@50 thấp nhất (các class ít xuất hiện/VRU)
+     đến cao nhất kèm số lượng mẫu trong tập huấn luyện.
+   - Biểu đồ phải: So sánh sự sụt giảm giữa cảnh thường vs. cảnh khó và khoảng cách
+     lớn giữa vật thể kích thước lớn (>96^2 px) với vật thể nhỏ (<32^2 px).
+2. Xuất mô hình tối ưu `M3_bonus_aug_best.pt` sang định dạng công nghiệp `ONNX`
+   (gộp lớp BatchNorm, tối giản đồ thị với `onnxslim`) và đo tốc độ FPS thực tế.
+================================================================================
 """
 from __future__ import annotations
 
@@ -17,7 +27,7 @@ from config import DATASET_DIR, IMGSZ, REPORTS_DIR, ROOT_DIR, SPLITS_DIR
 
 
 def build_m0_weakness_chart() -> dict:
-    """Create a dedicated diagnostic chart highlighting M0's weak classes, rare tail, and small-object gap."""
+    """Vẽ biểu đồ đôi chẩn đoán 3 nhóm điểm yếu cốt lõi của mô hình gốc M0."""
     eval_path = REPORTS_DIR / "final_m35_evaluation.json"
     data = json.loads(eval_path.read_text(encoding="utf-8"))
     m0_hard = data["models"]["M0_Baseline"]["test_hard"]
@@ -26,6 +36,7 @@ def build_m0_weakness_chart() -> dict:
     audit = json.loads((SPLITS_DIR / "zero_leakage_audit.json").read_text(encoding="utf-8"))
     train_counts = audit["splits"]["train_base"]["class_box_counts"]
 
+    # Sắp xếp các lớp theo độ chính xác AP@50 tăng dần để làm nổi bật nhóm lớp yếu ở trên
     pc_ap50 = m0_hard["per_class_AP50"]
     sorted_cls = sorted(pc_ap50.keys(), key=lambda k: pc_ap50[k])
     ap_vals = [pc_ap50[c] * 100.0 for c in sorted_cls]
@@ -34,7 +45,7 @@ def build_m0_weakness_chart() -> dict:
     plt.style.use("seaborn-v0_8-whitegrid")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
 
-    # Left: Per-class AP@50 sorted ascending with training instance counts annotated
+    # Biểu đồ trái: AP@50 theo từng class kèm số lượng hộp mẫu trong tập Train-Base
     colors = ["#dc2626" if v < 42.0 else ("#d97706" if v < 52.0 else "#2563eb") for v in ap_vals]
     bars = ax1.barh(sorted_cls, ap_vals, color=colors)
     for bar, cnt, val in zip(bars, cnt_vals, ap_vals):
@@ -50,7 +61,7 @@ def build_m0_weakness_chart() -> dict:
     ax1.set_xlabel("Test-Hard AP@50 (%)")
     ax1.set_title("Điểm yếu 1: Class hiếm & VRU có AP@50 rất thấp trên M0", fontweight="bold")
 
-    # Right: Domain & Object Scale Bottleneck
+    # Biểu đồ phải: Khoảng cách hiệu năng Miền thường vs Miền khó và Vật thể lớn vs Vật thể nhỏ
     categories = [
         "Normal Scene\n(mAP@50-95)",
         "Hard Scene\n(mAP@50-95)",
@@ -100,7 +111,7 @@ def build_m0_weakness_chart() -> dict:
 
 
 def export_and_benchmark_onnx() -> dict:
-    """Export M3_bonus_aug_best.pt to Native End-to-End NMS-free ONNX and benchmark real FPS."""
+    """Xuất mô hình M3 sang đồ thị ONNX tinh gọn và đo tốc độ suy luận trung bình (ms / FPS)."""
     ckpt_dir = ROOT_DIR / "checkpoints"
     m3_pt = ckpt_dir / "M3_bonus_aug_best.pt"
     onnx_target = ckpt_dir / "M3_bonus_aug_best.onnx"
@@ -114,19 +125,19 @@ def export_and_benchmark_onnx() -> dict:
 
     sample_imgs = [str(p) for p in sorted((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))[:40]]
 
-    # Warmup PyTorch CUDA FP16
+    # Làm nóng GPU (Warmup) rồi đo thời gian thực trên PyTorch CUDA
     for p in sample_imgs[:5]:
-        pt_model.predict(p, imgsz=IMGSZ, half=True, verbose=False)
+        pt_model.predict(p, imgsz=IMGSZ, verbose=False)
     if torch.cuda.is_available():
         torch.cuda.synchronize()
     t0 = time.perf_counter()
     for p in sample_imgs:
-        pt_model.predict(p, imgsz=IMGSZ, half=True, verbose=False)
+        pt_model.predict(p, imgsz=IMGSZ, verbose=False)
     if torch.cuda.is_available():
         torch.cuda.synchronize()
     pt_ms = (time.perf_counter() - t0) * 1000.0 / len(sample_imgs)
 
-    # Benchmark ONNX Runtime (End-to-End NMS-free single graph!)
+    # Làm nóng và đo thời gian suy luận trên ONNX Runtime
     onnx_model = YOLO(str(onnx_target), task="detect")
     for p in sample_imgs[:5]:
         onnx_model.predict(p, imgsz=IMGSZ, verbose=False)
@@ -152,6 +163,7 @@ def export_and_benchmark_onnx() -> dict:
 
 
 def main() -> None:
+    """Thực thi tạo biểu đồ chẩn đoán Bước 2 và xuất ONNX Bước 5."""
     print("=== Building Step 2 M0 Weakness Diagnosis Chart ===")
     w = build_m0_weakness_chart()
     print(json.dumps(w, indent=2, ensure_ascii=False))
