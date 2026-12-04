@@ -1,7 +1,5 @@
 """
-================================================================================
 GIAI ĐOẠN 1: TIỀN XỬ LÝ DỮ LIỆU BDD100K (12.000 ẢNH) & CHIA 5 TẬP ZERO-LEAKAGE
-================================================================================
 Vai trò của module:
 1. Đọc toàn bộ 80.000 bản ghi nhãn gốc (`70k train + 10k val`) từ các tệp metadata JSONL.
 2. Lọc bỏ các hộp giới hạn (bounding boxes) suy biến kích thước < 2 pixel, chuẩn hóa
@@ -13,7 +11,6 @@ Vai trò của module:
 4. Tải song song đúng 12.000 ảnh qua kết nối bền vững HTTP Keep-Alive, kiểm tra toàn vẹn
    định dạng JPEG bằng thư viện Pillow (tự động bù từ nguồn dự phòng nếu mạng lỗi).
 5. Kiểm toán tự động bằng lệnh `assert` và xuất biên bản băm SHA256 `zero_leakage_audit.json`.
-================================================================================
 """
 from __future__ import annotations
 

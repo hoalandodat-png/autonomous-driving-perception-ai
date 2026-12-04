@@ -1,7 +1,5 @@
 """
-================================================================================
 MODULE BỔ TRỢ BƯỚC 2 & BƯỚC 5: CHẨN ĐOÁN ĐIỂM YẾU M0 & XUẤT ONNX NMS-FREE
-================================================================================
 Vai trò:
 1. Xây dựng biểu đồ trực quan `m0_weakness_diagnosis.png` phục vụ Bước 2:
    - Biểu đồ trái: Xếp hạng 10 lớp từ điểm AP@50 thấp nhất (các class ít xuất hiện/VRU)
@@ -10,7 +8,6 @@ Vai trò:
      lớn giữa vật thể kích thước lớn (>96^2 px) với vật thể nhỏ (<32^2 px).
 2. Xuất mô hình tối ưu `M3_bonus_aug_best.pt` sang định dạng công nghiệp `ONNX`
    (gộp lớp BatchNorm, tối giản đồ thị với `onnxslim`) và đo tốc độ FPS thực tế.
-================================================================================
 """
 from __future__ import annotations
 

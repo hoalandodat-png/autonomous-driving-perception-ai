@@ -1,14 +1,11 @@
 """
-================================================================================
 MODULE CẤU HÌNH TRUNG TÂM (CENTRAL CONFIGURATION) — ĐỀ TÀI M35
-================================================================================
 Vai trò:
 - Tập trung toàn bộ đường dẫn thư mục, hằng số hạt giống ngẫu nhiên (SEED = 42),
   danh sách 10 lớp đối tượng giao thông chuẩn BDD100K, hạn ngạch chia 5 tập dữ liệu
   và bộ siêu tham số huấn luyện cho kiến trúc YOLO26s vào một nơi duy nhất.
 - Giúp đảm bảo tính nhất quán tuyệt đối xuyên suốt từ Giai đoạn 1 đến Giai đoạn 5
   (tránh sai lệch đường dẫn hoặc lệch siêu tham số giữa các bước thực nghiệm).
-================================================================================
 """
 from pathlib import Path
 

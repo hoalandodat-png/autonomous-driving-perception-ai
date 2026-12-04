@@ -1,8 +1,6 @@
 """
-================================================================================
 GIAI ĐOẠN 5: ĐÁNH GIÁ TỔNG HỢP SAU TỐI ƯU (AFTER), KIỂM ĐỊNH GIẢ THUYẾT (H1–H3)
              & PHÂN TÍCH LỖI TRỰC QUAN TRƯỚC VS. SAU
-================================================================================
 Vai trò của module:
 1. Đo lường đồng loạt cả 6 mô hình (`M0`, `M_rand`, `M_rand_replay`, `M1`, `M2`, `M3`)
    trên cùng bộ kiểm thử đóng băng `Test-Hard (1.000)` và `Test-Normal (1.000)`.
@@ -14,7 +12,6 @@ Vai trò của module:
    - `per_class_ap50_delta.png`    : Độ chênh lệch AP@50 của từng lớp giữa M2 và M0.
 4. Đối chiếu từng ảnh giữa M0 và M2 trên `Test-Hard` để đếm chính xác số vật thể bị sót
    được cứu sống (`FN -> TP`) và kết xuất ảnh ghép 6 ca tiêu biểu `before_vs_after_rescued_cases.jpg`.
-================================================================================
 """
 from __future__ import annotations
 

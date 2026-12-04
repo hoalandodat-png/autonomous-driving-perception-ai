@@ -1,8 +1,6 @@
 """
-================================================================================
 GIAI ĐOẠN 3: SĂN CA KHÓ (HARD EXAMPLE MINING), KIỂM SOÁT NHIỄU NHÃN (CVAT QC)
              & TẠO BỘ TẬP DỮ LIỆU ĐỐI CHỨNG ABLATION (M_RAND, M1, M2, M3)
-================================================================================
 Vai trò cốt lõi trong đề tài:
 1. Chạy mô hình gốc `M0` suy luận trên toàn bộ `5.500 ảnh Mining Pool` chưa từng lộ diện.
 2. Tính toán điểm độ khó **`Hardness Score`** chống nhiễu nhãn cho từng ảnh:
@@ -19,7 +17,6 @@ Vai trò cốt lõi trong đề tài:
    `30% Ban đêm` · `20% Thời tiết xấu` · `30% VRU/Class hiếm` · `20% Vật thể nhỏ & Bị khuất`.
 5. Khởi tạo các tệp manifest & YAML cho 5 nhánh thực nghiệm (`M_rand`, `M_rand_replay`,
    `M1_hard_only`, `M2_hard_replay` trộn 350 ảnh Replay, và `M3_bonus_aug` tăng cường mưa/sương).
-================================================================================
 """
 from __future__ import annotations
 

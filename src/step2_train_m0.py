@@ -1,7 +1,5 @@
 """
-================================================================================
 GIAI ĐOẠN 2: HUẤN LUYỆN MÔ HÌNH GỐC BASELINE (M0) & ĐO LƯỜNG TRƯỚC TỐI ƯU (BEFORE)
-================================================================================
 Vai trò trong quy trình nghiên cứu:
 1. Khởi tạo mô hình từ trọng số tiền huấn luyện `yolo26s.pt` (~9.5M tham số sau fuse,
    kiến trúc Native End-to-End NMS-free, hỗ trợ vật thể nhỏ STAL + cân bằng ProgLoss).
@@ -11,7 +9,6 @@ Vai trò trong quy trình nghiên cứu:
    nhánh tinh chỉnh ở Giai đoạn 4.
 4. Thực hiện phép đo BEFORE trên hai tập kiểm thử độc lập `Test-Hard` (1.000 ảnh khó)
    và `Test-Normal` (1.000 ảnh thường) để làm mốc tham chiếu chẩn đoán điểm yếu.
-================================================================================
 """
 from __future__ import annotations
 

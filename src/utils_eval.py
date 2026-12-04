@@ -1,7 +1,5 @@
 """
-================================================================================
 BỘ ĐO LƯỜNG CHUNG & GHÉP CẶP HỘP GIỚI HẠN (UNIFIED EVALUATION ENGINE) — M35
-================================================================================
 Vai trò của module:
 Cung cấp các phép đo chuẩn mực thống nhất cho cả Giai đoạn 2 (BEFORE), Giai đoạn 3
 (Săn ca khó) và Giai đoạn 5 (AFTER):
@@ -14,7 +12,6 @@ Cung cấp các phép đo chuẩn mực thống nhất cho cả Giai đoạn 2 (
 3. Phân rã theo lát cắt điều kiện khó: `Night mAP@50` (ban đêm) và `VRU mAP@50` (nhóm dễ tổn thương).
 4. Đếm thực tế số ca Đúng (`TP`), Nhầm (`FP`), Bỏ sót (`FN`) tại ngưỡng vận hành cố định
    `conf = 0.25, IoU = 0.50` để phục vụ phân tích lỗi trực quan Trước vs. Sau.
-================================================================================
 """
 from __future__ import annotations
 

@@ -1,14 +1,11 @@
 """
-================================================================================
 TIỆN ÍCH GIẢI MÃ CẤU TRÚC FILE NHỊ PHÂN MÔ HÌNH PYTORCH (.PT)
-================================================================================
 Vai trò:
 - Các tệp trọng số `.pt` (`yolo26s.pt`, `M0_baseline_best.pt`, `M3_bonus_aug_best.pt`...)
   được lưu dưới dạng nén nhị phân ZIP/Pickle nên không thể đọc trực tiếp như văn bản.
 - Script này đọc nội dung bên trong từng file `.pt` và kết xuất ra tài liệu tiếng Việt
   `XEM_NOI_DUNG_MODEL_PT.md` gồm: dung lượng, ngày lưu, tổng số tham số, kiểu dữ liệu
   tensor (FP16/FP32), danh sách class, cấu hình train và bảng kiến trúc từng tầng mạng.
-================================================================================
 """
 from __future__ import annotations
 

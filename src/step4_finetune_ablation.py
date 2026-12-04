@@ -1,7 +1,5 @@
 """
-================================================================================
 GIAI ĐOẠN 4: TINH CHỈNH MÔ HÌNH (FINE-TUNING) & ĐỐI CHỨNG KHOA HỌC (ABLATION)
-================================================================================
 Vai trò:
 Từ cùng một điểm xuất phát duy nhất là `M0_baseline_best.pt`, huấn luyện 5 biến thể
 đối chứng trong cùng điều kiện siêu tham số để bóc tách đóng góp của từng kỹ thuật:
@@ -17,7 +15,6 @@ Từ cùng một điểm xuất phát duy nhất là `M0_baseline_best.pt`, hu�
   phân loại của `MuSGD` làm xáo trộn trọng số đã hội tụ của M0 trong 2 epoch đầu.
 - Đặt `mosaic = 0.4` và `close_mosaic = 8` (tắt Mosaic trong 8/15 epoch cuối) để mô hình
   tinh chỉnh trên kích thước vật thể thật, bảo vệ độ chính xác vật thể nhỏ.
-================================================================================
 """
 from __future__ import annotations
 
