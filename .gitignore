@@ -18,6 +18,8 @@ runs/
 runs_m35/*/weights/
 yolo26s.pt
 
-# Ephemeral IDE State (Keep shared runConfigurations & UTF-8 encodings)
+# Ephemeral IDE & Java Build State (Keep shared runConfigurations & UTF-8 encodings)
 .idea/workspace.xml
 out/
+out_java/
+lib/*.jar

@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="0. Chạy App Desktop JAVA ONNX (M0 vs M3)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="m35.M35TrafficVisionApp" />
+    <module name="ĐỀ TÀI" />
+    <option name="VM_PARAMETERS" value="-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 --enable-native-access=ALL-UNNAMED" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
