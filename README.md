@@ -42,6 +42,10 @@ Tất cả 6 mô hình đều khóa cố định kiến trúc **`YOLO26s`** (`~9
 ```text
 m35-traffic-vision/
 ├── app_demo.py                     # Ứng dụng Web Demo tương tác 5 bước (Streamlit 1.68+)
+├── java_src/m35/                   # Ứng dụng Desktop Java 26 thuần + Microsoft ONNX Runtime (Swing GUI + CLI)
+│   ├── Yolo26OnnxDetector.java     # Giải mã đồ thị ONNX (Letterbox 640x640, 10 class BDD100K)
+│   └── M35TrafficVisionApp.java    # Cửa sổ phần mềm đối chiếu trực tiếp M0.onnx vs M3.onnx
+├── run_java_demo.bat               # Khởi chạy 1 chạm phần mềm Desktop Java ONNX (tự tải JAR nếu thiếu)
 ├── run_pipeline_m35.py             # Trình điều phối chạy trọn bộ Pipeline Giai đoạn 1 -> 5
 ├── run_demo.bat / run_train.bat    # Script khởi chạy nhanh 1 chạm trên Windows
 ├── BAO_CAO_DE_TAI_5_BUOC.md        # Báo cáo tổng kết chi tiết theo mạch 5 bước
@@ -78,7 +82,13 @@ python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 ```
 
-### 2. Mở Giao diện Web Demo 5 Bước (`Streamlit`)
+### 2. Mở Phần mềm Desktop Java ONNX Runtime (`M0.onnx` vs `M3.onnx`)
+```powershell
+.\run_java_demo.bat
+```
+*(Hoặc chọn cấu hình `0. Chạy App Desktop JAVA ONNX (M0 vs M3)` ngay trên thanh công cụ Run của IntelliJ IDEA).*
+
+### 3. Mở Giao diện Web Demo 5 Bước (`Streamlit`)
 ```powershell
 .\run_demo.bat
 # Hoặc:
@@ -86,7 +96,7 @@ $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\streamlit.exe run app_demo.py
 ```
 
-### 3. Chạy lại Pipeline Huấn luyện & Đánh giá
+### 4. Chạy lại Pipeline Huấn luyện & Đánh giá
 ```powershell
 .\run_train.bat
 ```
