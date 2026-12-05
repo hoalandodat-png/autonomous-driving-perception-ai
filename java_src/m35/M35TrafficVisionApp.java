@@ -72,7 +72,7 @@ public class M35TrafficVisionApp extends JFrame {
     private BufferedImage lastCombinedOutput = null;
 
     public M35TrafficVisionApp(Path rootDir) throws Exception {
-        super("Đề tài M35 — Ứng dụng Java ONNX Runtime: So sánh Trước (M0) vs Sau Tối Ưu (M3)");
+        super("Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — Java ONNX Runtime");
         this.rootDir = rootDir;
 
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");

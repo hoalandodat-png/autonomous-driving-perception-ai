@@ -1,6 +1,7 @@
-# 🚗 M35 Traffic Vision — Hard Example Fine-Tuning on BDD100K with YOLO26s
+# 🚘 Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành
+### *Visual Traffic Perception System for Autonomous Driving*
 
-> **Data-Centric AI · Zero Data Leakage · Noise-Aware CVAT QC · Experience Replay against Catastrophic Forgetting · Native End-to-End NMS-Free ONNX**
+> **Data-Centric AI · Continual Hard-Example Mining · Zero Data Leakage · Experience Replay · Native End-to-End NMS-Free ONNX**
 
 Dự án nghiên cứu và tối ưu hóa mô hình nhận diện phương tiện & người tham gia giao thông **`Ultralytics YOLO26s`** trên bộ dữ liệu thực tế **BDD100K (12.000 ảnh · 10 class)** theo quy trình khép kín **5 bước**:
 1. **Bước 1 — Lọc ảnh sạch từ tệp & Phân tách 5 tập Zero-Leakage** (`Train-Base 3.5k` · `Mining Pool 5.5k` · `Val 1k` · `Test-Normal 1k` · `Test-Hard 1k`).
@@ -41,7 +42,7 @@ Tất cả 6 mô hình đều khóa cố định kiến trúc **`YOLO26s`** (`~9
 ## 📂 Cấu trúc Thư mục Dự án
 
 ```text
-m35-traffic-vision/
+autonomous-driving-perception-ai/
 ├── app_demo.py                     # Ứng dụng Web Demo tương tác 5 bước (Streamlit 1.68+)
 ├── java_src/m35/                   # Ứng dụng Desktop Java 26 thuần + Microsoft ONNX Runtime (Swing GUI + CLI)
 │   ├── Yolo26OnnxDetector.java     # Giải mã đồ thị ONNX tự động nhận diện đa phân giải (640px / 960px)

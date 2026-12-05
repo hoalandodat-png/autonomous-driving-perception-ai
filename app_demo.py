@@ -31,7 +31,7 @@ CLASSES = [
 ]
 
 st.set_page_config(
-    page_title="Đề tài M35: Tối ưu mô hình YOLO26s theo 5 bước",
+    page_title="Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành",
     page_icon=":material/directions_car:",
     layout="wide",
 )
@@ -129,8 +129,8 @@ def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.n
     }, im
 
 
-st.title("Hệ thống tối ưu mô hình nhận diện giao thông M35 (BDD100K · YOLO26s)", anchor=False)
-st.caption("Quy trình khép kín 5 bước: Lọc dữ liệu đầu vào → Chẩn đoán điểm yếu mô hình gốc → Tối ưu có đối chứng → Demo Trước & Sau → Mở rộng triển khai thực tế")
+st.title("Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành", anchor=False)
+st.caption("Visual Traffic Perception System for Autonomous Driving · Quy trình 5 bước khép kín (BDD100K · YOLO26s · Continual Hard-Mining · ONNX)")
 
 STEPS = [
     "Bước 1: Lọc ảnh từ tệp",

@@ -1,7 +1,7 @@
 [project]
-name = "m35-hard-example-finetuning"
+name = "autonomous-driving-perception-ai"
 version = "1.0.0"
-description = "Pipeline M35: Hard Example Fine-Tuning on BDD100K (12K) with YOLO26s"
+description = "Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — Visual Traffic Perception System for Autonomous Driving"
 requires-python = "==3.12.*"
 dependencies = [
     "torch",
