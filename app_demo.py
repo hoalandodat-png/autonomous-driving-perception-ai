@@ -5,6 +5,7 @@ Tuân thủ kiến trúc Streamlit 1.68+ (native containers, segmented navigatio
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -18,7 +19,7 @@ from PIL import Image
 from ultralytics import YOLO
 
 ROOT_DIR = Path(__file__).resolve().parent
-DATASET_DIR = ROOT_DIR / "data" / "bdd100k_m35"
+DATASET_DIR = Path(os.environ.get("M35_DATA_DIR", str(ROOT_DIR / "data" / "bdd100k_m35")))
 SPLITS_DIR = ROOT_DIR / "data" / "splits"
 REPORTS_DIR = ROOT_DIR / "artifacts_m35" / "reports"
 QC_DIR = ROOT_DIR / "artifacts_m35" / "cvat_qc"
@@ -235,13 +236,20 @@ if active_step == STEPS[0]:
                 key="step1_folder_scan",
             )
             target_dir = DATASET_DIR / "images" / folder_choice
-            if target_dir.exists():
+            if target_dir.exists() and any(target_dir.glob("*.jpg")):
                 sample_df = analyze_image_folder_sample(str(target_dir), limit=60)
                 st.dataframe(
                     sample_df,
                     height=290,
                     hide_index=True,
                     alt=f"Bảng quét chất lượng 60 tệp ảnh đầu tiên trong thư mục {folder_choice}",
+                )
+            else:
+                st.info(
+                    "Kho ảnh dữ liệu thô đang được tách biệt lưu trữ bên ngoài dự án để giữ kho mã nguồn gọn nhẹ. "
+                    "Bạn có thể kéo-thả tệp ảnh bất kỳ vào khung bên trái để kiểm tra trực tiếp, hoặc trỏ biến môi trường `M35_DATA_DIR` tới thư mục chứa ảnh khi cần quét hàng loạt.",
+                    title="Chế độ dự án tinh gọn (Không lưu ảnh dữ liệu trong dự án)",
+                    icon=":material/cloud_done:",
                 )
 
 # ==============================================================================
@@ -417,10 +425,12 @@ elif active_step == STEPS[3]:
             st.metric("Mức tăng Recall toàn cục (M3 vs M0)", "+2.97%", "Từ 39.56% vọt lên 42.53%", border=True)
             st.metric("Mức tăng cảnh ban đêm Night mAP@50", "+1.81%", "Từ 44.39% lên 46.20% (M3)", border=True)
 
+    has_local_test_imgs = (DATASET_DIR / "images" / "test_hard").exists() and any((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))
+    source_options = ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"]
     demo_source = st.segmented_control(
         "Chọn nguồn ảnh trình diễn Trước - Sau",
-        ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"],
-        default="Kho ảnh kiểm thử thực tế (BDD100K)",
+        source_options,
+        default=source_options[0] if has_local_test_imgs else source_options[1],
         key="step4_source_mode",
     )
 
@@ -437,7 +447,22 @@ elif active_step == STEPS[3]:
     chosen_after_name = ctrl1.selectbox("Chọn mô hình SAU tối ưu để đối chiếu với M0", list(avail_models.keys()), key="step4_model_sel")
     conf_thr = ctrl2.slider("Ngưỡng độ tự tin nhận diện (Confidence)", 0.15, 0.75, 0.25, 0.05, key="step4_conf")
 
-    if demo_source == "Kho ảnh kiểm thử thực tế (BDD100K)":
+    if demo_source == "Kho ảnh kiểm thử thực tế (BDD100K)" and not has_local_test_imgs:
+        st.info(
+            "Tệp ảnh dữ liệu gốc hiện được lưu trữ tách biệt bên ngoài dự án. "
+            "Hãy chuyển sang tab **Tải ảnh mới từ máy tính lên thử nghiệm** ở ngay phía trên để chạy suy luận trực tiếp với bất kỳ bức ảnh nào, hoặc xem bảng minh họa ca cứu thành công tiêu biểu bên dưới.",
+            title="Kho ảnh dữ liệu đã tách khỏi dự án",
+            icon=":material/folder_off:",
+        )
+        rescued_grid = REPORTS_DIR / "before_vs_after_rescued_cases.jpg"
+        if rescued_grid.exists():
+            st.image(
+                str(rescued_grid),
+                caption="Đối chiếu trực quan các ca khó ban đêm và mưa sương được mô hình sau tối ưu cứu sống thành công",
+                alt="Ảnh đối chiếu trước và sau tối ưu trên các ca khó tiêu biểu của BDD100K",
+                width="stretch",
+            )
+    elif demo_source == "Kho ảnh kiểm thử thực tế (BDD100K)":
         f_col1, f_col2 = st.columns([1.2, 2.0])
         split_pick = f_col1.segmented_control(
             "Tập kiểm thử",

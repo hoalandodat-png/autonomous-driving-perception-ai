@@ -198,11 +198,23 @@ public class M35TrafficVisionApp extends JFrame {
      * Tải lại danh sách tệp ảnh từ thư mục kiểm thử tương ứng (`test_hard` hoặc `test_normal`),
      * ưu tiên đưa 6 ca cứu thành công tiêu biểu nhất lên đầu danh sách để dễ dàng quan sát ngay khi mở app.
      */
+    private static Path resolveDatasetDir(Path rootDir) {
+        String envDir = System.getenv("M35_DATA_DIR");
+        if (envDir != null && !envDir.isBlank()) {
+            return Path.of(envDir);
+        }
+        return rootDir.resolve("data").resolve("bdd100k_m35");
+    }
+
     private void reloadImageList() {
         imageCombo.removeAllItems();
         String folderName = splitCombo.getSelectedIndex() == 0 ? "test_hard" : "test_normal";
-        Path dir = rootDir.resolve("data").resolve("bdd100k_m35").resolve("images").resolve(folderName);
+        Path dir = resolveDatasetDir(rootDir).resolve("images").resolve(folderName);
         if (!Files.isDirectory(dir)) {
+            splitCombo.setEnabled(false);
+            imageCombo.setEnabled(false);
+            beforeImageLabel.setText("<html><div style='text-align:center;color:#475569;padding:24px;'>Kho ảnh dữ liệu đang lưu bên ngoài dự án.<br>Nhấn nút <b>[Chọn ảnh ngoài...]</b> ở thanh trên để chạy đối chiếu ONNX trực tiếp.</div></html>");
+            afterImageLabel.setText("<html><div style='text-align:center;color:#1d4ed8;padding:24px;'>Sẵn sàng suy luận song song <b>M0 (640px)</b> vs <b>Champion (" + m3Detector.getInputSize() + "px)</b>.</div></html>");
             return;
         }
         try {
@@ -358,7 +370,12 @@ public class M35TrafficVisionApp extends JFrame {
         try (Yolo26OnnxDetector d0 = new Yolo26OnnxDetector(m0Path);
              Yolo26OnnxDetector d3 = new Yolo26OnnxDetector(m3Path)) {
 
-            Path hardDir = rootDir.resolve("data").resolve("bdd100k_m35").resolve("images").resolve("test_hard");
+            Path hardDir = resolveDatasetDir(rootDir).resolve("images").resolve("test_hard");
+            if (!Files.isDirectory(hardDir)) {
+                System.out.printf("Đã nạp thành công M0 (%dx%d) và Champion (%dx%d). Kho ảnh dữ liệu đang tách ngoài dự án.%n",
+                    d0.getInputSize(), d0.getInputSize(), d3.getInputSize(), d3.getInputSize());
+                return;
+            }
             for (String fname : PRIORITY_RESCUED.subList(0, 3)) {
                 Path imgPath = hardDir.resolve(fname);
                 if (!Files.exists(imgPath)) {

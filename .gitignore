@@ -6,7 +6,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# Raw BDD100K Images & Heavy Intermediate Dumps (Stored on Google Drive & Reproducible via Stage 1)
+# Raw BDD100K Images & Heavy Intermediate Dumps (Excluded from repository; external dataset storage)
 data/bdd100k_m35/
 data/raw_meta/
 data/splits/*_meta.json
@@ -14,6 +14,7 @@ data/splits/*_meta.json
 artifacts_m35/reports/mining_pool_hardness_scores.json
 artifacts_m35/daily_registry/day*_selected_meta.json
 checkpoints/M_Day*_best.pt
+runs_m35/*/*.jpg
 
 # Duplicate Training Weights & Base Pretrained Cache (Best checkpoints are preserved in checkpoints/)
 runs/

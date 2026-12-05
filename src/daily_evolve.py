@@ -469,6 +469,10 @@ def run_evolution_day(mode: str) -> None:
             plots=True,
         )
         shutil.copy2(RUNS_DIR / day_tag / "weights" / "best.pt", challenger_ckpt)
+        # Dọn ngay trọng số trùng lặp và ảnh lô dữ liệu trong runs_m35 để giữ dự án tối ưu, không lưu ảnh dữ liệu thừa
+        shutil.rmtree(RUNS_DIR / day_tag / "weights", ignore_errors=True)
+        for batch_jpg in (RUNS_DIR / day_tag).glob("*.jpg"):
+            batch_jpg.unlink(missing_ok=True)
 
     # Kiểm tra qua Cổng Thăng hạng Tự động (Promotion Gate) hoàn toàn trên tập Val (1.000 ảnh)
     val_yaml = CONFIGS_DIR / "eval_val_gate.yaml"
@@ -531,6 +535,10 @@ def run_evolution_day(mode: str) -> None:
         state["champion_val_fitness"] = chal_val_fit
         state["champion_val_mAP50"] = chal_val_map50
         state["champion_val_mAP50_95"] = chal_val_map95
+
+    # Xóa bản sao checkpoint ngày trung gian sau khi đã đánh giá và cập nhật Champion_current.pt
+    if challenger_ckpt.exists():
+        challenger_ckpt.unlink(missing_ok=True)
 
     state["current_day"] = next_day
     state["used_train_files"] = sorted(used_files | set(new_used_files))

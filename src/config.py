@@ -7,15 +7,17 @@ Vai trò:
 - Giúp đảm bảo tính nhất quán tuyệt đối xuyên suốt từ Giai đoạn 1 đến Giai đoạn 5
   (tránh sai lệch đường dẫn hoặc lệch siêu tham số giữa các bước thực nghiệm).
 """
+import os
 from pathlib import Path
 
 # Thư mục gốc của dự án (tự động suy ra từ vị trí của file src/config.py)
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 # Hệ thống đường dẫn lưu trữ dữ liệu, cấu hình YAML, nhật ký huấn luyện và báo cáo
+# Hỗ trợ biến môi trường M35_DATA_DIR & M35_RAW_META_DIR để tách biệt hoàn toàn kho ảnh dữ liệu ra ngoài dự án
 DATA_DIR = ROOT_DIR / "data"
-RAW_META_DIR = DATA_DIR / "raw_meta"               # Chứa các file metadata.jsonl gốc của BDD100K
-DATASET_DIR = DATA_DIR / "bdd100k_m35"             # Chứa 12.000 ảnh (.jpg) và nhãn chuẩn YOLO (.txt)
+RAW_META_DIR = Path(os.environ.get("M35_RAW_META_DIR", str(DATA_DIR / "raw_meta")))
+DATASET_DIR = Path(os.environ.get("M35_DATA_DIR", str(DATA_DIR / "bdd100k_m35")))
 SPLITS_DIR = DATA_DIR / "splits"                   # Chứa các file manifest (.txt) và kiểm toán Zero-Leakage
 CONFIGS_DIR = DATA_DIR / "configs"                 # Chứa các file cấu hình .yaml truyền cho Ultralytics YOLO
 RUNS_DIR = ROOT_DIR / "runs_m35"                   # Lưu log, biểu đồ quá trình train của từng mô hình
