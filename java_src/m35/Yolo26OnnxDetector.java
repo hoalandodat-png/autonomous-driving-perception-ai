@@ -1,9 +1,11 @@
 package m35;
 
+import ai.onnxruntime.NodeInfo;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+import ai.onnxruntime.TensorInfo;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -56,10 +58,11 @@ public class Yolo26OnnxDetector implements AutoCloseable {
     private final OrtEnvironment env;
     private final OrtSession session;
     private final String inputName;
+    private final int inputSize;
 
     /**
      * Khởi tạo phiên làm việc ONNX Runtime từ đường dẫn tệp mô hình (.onnx).
-     * Bật tối ưu hóa đồ thị mức cao nhất (ALL_OPT) và tận dụng đa luồng CPU.
+     * Tự động nhận diện độ phân giải đầu vào của mô hình (640x640 hoặc 960x960).
      */
     public Yolo26OnnxDetector(Path onnxModelPath) throws OrtException {
         this.env = OrtEnvironment.getEnvironment();
@@ -68,6 +71,20 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         opts.setIntraOpNumThreads(Math.max(2, Runtime.getRuntime().availableProcessors() / 2));
         this.session = env.createSession(onnxModelPath.toString(), opts);
         this.inputName = session.getInputNames().iterator().next();
+
+        int detectedSize = INPUT_SIZE;
+        NodeInfo info = session.getInputInfo().get(this.inputName);
+        if (info != null && info.getInfo() instanceof TensorInfo ti) {
+            long[] dims = ti.getShape();
+            if (dims.length >= 4 && dims[2] > 0) {
+                detectedSize = (int) dims[2];
+            }
+        }
+        this.inputSize = detectedSize;
+    }
+
+    public int getInputSize() {
+        return inputSize;
     }
 
     /**
@@ -82,25 +99,25 @@ public class Yolo26OnnxDetector implements AutoCloseable {
 
         int origW = image.getWidth();
         int origH = image.getHeight();
-        float scale = Math.min((float) INPUT_SIZE / origW, (float) INPUT_SIZE / origH);
+        float scale = Math.min((float) inputSize / origW, (float) inputSize / origH);
         int newW = Math.round(origW * scale);
         int newH = Math.round(origH * scale);
-        int padX = (INPUT_SIZE - newW) / 2;
-        int padY = (INPUT_SIZE - newH) / 2;
+        int padX = (inputSize - newW) / 2;
+        int padY = (inputSize - newH) / 2;
 
-        // 1. Letterbox resize vào khung 640x640 với nền xám chuẩn Ultralytics (114, 114, 114)
-        BufferedImage letterboxed = new BufferedImage(INPUT_SIZE, INPUT_SIZE, BufferedImage.TYPE_INT_RGB);
+        // 1. Letterbox resize vào khung vuông (640 hoặc 960) với nền xám chuẩn Ultralytics (114, 114, 114)
+        BufferedImage letterboxed = new BufferedImage(inputSize, inputSize, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2 = letterboxed.createGraphics();
         g2.setColor(new Color(114, 114, 114));
-        g2.fillRect(0, 0, INPUT_SIZE, INPUT_SIZE);
+        g2.fillRect(0, 0, inputSize, inputSize);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.drawImage(image, padX, padY, newW, newH, null);
         g2.dispose();
 
-        // 2. Chuyển sang mảng NCHW [1, 3, 640, 640] chuẩn hóa [0..1]
-        int hw = INPUT_SIZE * INPUT_SIZE;
+        // 2. Chuyển sang mảng NCHW [1, 3, inputSize, inputSize] chuẩn hóa [0..1]
+        int hw = inputSize * inputSize;
         float[] chw = new float[3 * hw];
-        int[] rgbPixels = letterboxed.getRGB(0, 0, INPUT_SIZE, INPUT_SIZE, null, 0, INPUT_SIZE);
+        int[] rgbPixels = letterboxed.getRGB(0, 0, inputSize, inputSize, null, 0, inputSize);
         for (int i = 0; i < hw; i++) {
             int p = rgbPixels[i];
             chw[i]          = ((p >> 16) & 0xFF) / 255.0f; // R
@@ -108,7 +125,7 @@ public class Yolo26OnnxDetector implements AutoCloseable {
             chw[2 * hw + i] = (p & 0xFF)         / 255.0f; // B
         }
 
-        long[] shape = {1, 3, INPUT_SIZE, INPUT_SIZE};
+        long[] shape = {1, 3, inputSize, inputSize};
         List<Detection> rawDetections = new ArrayList<>();
 
         try (OnnxTensor inputTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(chw), shape);

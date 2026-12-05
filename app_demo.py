@@ -425,7 +425,8 @@ elif active_step == STEPS[3]:
     )
 
     after_models = {
-        "M3_Bonus_Aug (Tối ưu toàn diện nhất — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
+        "Champion_Current (Mô hình Vô địch mới nhất qua các ngày)": CKPT_DIR / "Champion_current.pt",
+        "M3_Bonus_Aug (Tối ưu Vòng 1 — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
         "M2_Hard_Replay (Chuẩn mực — 1.200 Hard + 350 Replay)": CKPT_DIR / "M2_hard_replay_best.pt",
         "M1_Hard_Only (Chỉ dùng 1.200 ca khó)": CKPT_DIR / "M1_hard_only_best.pt",
     }
@@ -484,8 +485,12 @@ elif active_step == STEPS[3]:
 
             m0_model = load_yolo_model(str(m0_path))
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
+            evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
+            after_imgsz = 640
+            if "Champion_Current" in chosen_after_name and evo_st_path.exists():
+                after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
             r0 = m0_model.predict(full_img_path, imgsz=640, conf=conf_thr, verbose=False)[0]
-            ra = ma_model.predict(full_img_path, imgsz=640, conf=conf_thr, verbose=False)[0]
+            ra = ma_model.predict(full_img_path, imgsz=after_imgsz, conf=conf_thr, verbose=False)[0]
 
             c_before, c_after = st.columns(2, border=True)
             with c_before:
@@ -536,8 +541,12 @@ elif active_step == STEPS[3]:
             im_bgr = cv2.cvtColor(np.array(pil_im), cv2.COLOR_RGB2BGR)
             m0_model = load_yolo_model(str(m0_path))
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
+            evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
+            after_imgsz = 640
+            if "Champion_Current" in chosen_after_name and evo_st_path.exists():
+                after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
             r0 = m0_model.predict(im_bgr, imgsz=640, conf=conf_thr, verbose=False)[0]
-            ra = ma_model.predict(im_bgr, imgsz=640, conf=conf_thr, verbose=False)[0]
+            ra = ma_model.predict(im_bgr, imgsz=after_imgsz, conf=conf_thr, verbose=False)[0]
 
             cb, ca = st.columns(2, border=True)
             with cb:
@@ -566,15 +575,48 @@ else:
     ext_choice = st.segmented_control(
         "Chọn hạng mục mở rộng",
         [
+            "0. Bảng theo dõi Tiến hóa Mô hình Từng Ngày (Daily Flywheel)",
             "1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS",
             "2. Chạy thử nghiệm trên Video giao thông (.mp4)",
             "3. Lộ trình Active Learning vòng lặp & Giải mã file .pt",
         ],
-        default="1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS",
+        default="0. Bảng theo dõi Tiến hóa Mô hình Từng Ngày (Daily Flywheel)",
         key="step5_ext_choice",
-    ) or "1. Xuất ONNX End-to-End NMS-free & Đo tốc độ FPS"
+    ) or "0. Bảng theo dõi Tiến hóa Mô hình Từng Ngày (Daily Flywheel)"
 
-    if ext_choice.startswith("1."):
+    if ext_choice.startswith("0."):
+        reg_dir = ROOT_DIR / "artifacts_m35" / "daily_registry"
+        evo_csv = reg_dir / "daily_evolution_log.csv"
+        evo_png = reg_dir / "daily_evolution_curve.png"
+        evo_state = reg_dir / "evolution_state.json"
+        if evo_csv.exists():
+            if evo_state.exists():
+                st_obj = load_json_cached(str(evo_state))
+                with st.container(horizontal=True):
+                    st.metric("Chu kỳ ngày hiện tại", f"Ngày {st_obj.get('current_day', 0)}", "Daily Data Flywheel", border=True)
+                    st.metric("Mô hình Đương nhiệm (Champion)", str(st_obj.get("champion_tag", "M3")), f"imgsz={st_obj.get('champion_imgsz', 640)}px", border=True)
+                    st.metric("Điểm Val Gate Fitness", f"{st_obj.get('champion_val_fitness', 0.0):.4f}", "Cổng kiểm duyệt chống tụt điểm", border=True)
+                    st.metric("Số ảnh BDD100K đã khai thác", f"{len(st_obj.get('used_train_files', [])):,} / 70.000", "Zero Data Leakage", border=True)
+            df_evo = load_ablation_csv(str(evo_csv))
+            with st.container(border=True):
+                st.subheader("Nhật ký Tiến hóa Mô hình qua Từng Ngày (Champion vs. Challenger)", anchor=False)
+                st.dataframe(
+                    df_evo,
+                    hide_index=True,
+                    alt="Bảng nhật ký ghi lại sự gia tăng độ chính xác qua từng chu kỳ ngày của mô hình",
+                )
+            if evo_png.exists():
+                with st.container(border=True):
+                    st.subheader("Đường cong Tiến hóa qua Từng Ngày", anchor=False)
+                    st.image(
+                        str(evo_png),
+                        alt="Biểu đồ đường thể hiện xu hướng tăng mAP@50 trên miền khó, lớp hiếm train/bike và vật thể nhỏ qua từng ngày",
+                        width="stretch",
+                    )
+        else:
+            st.info("Đang chạy chu kỳ tiến hóa Ngày 1 & Ngày 2 trên GPU RTX 2070...", title="Đang huấn luyện tiến hóa", icon=":material/autorenew:")
+
+    elif ext_choice.startswith("1."):
         onnx_bench_file = REPORTS_DIR / "step5_onnx_benchmark.json"
         if onnx_bench_file.exists():
             b = load_json_cached(str(onnx_bench_file))

@@ -1,0 +1,5 @@
+day,timestamp,model_tag,stage_label,imgsz,promoted,hard_mAP50,hard_mAP50_95,hard_Recall,hard_AP_small50,hard_AP_small50_95,hard_Night_mAP50,hard_train_cls_AP50,hard_bike_AP50,hard_rider_AP50,hard_motor_AP50,normal_mAP50,normal_mAP50_95
+-1,2026-12-05 16:47,M0_Baseline,Day 0.0 - M0 Baseline,640,True,0.4364,0.2405,0.3956,0.2532,0.093,0.4439,0.0,0.2724,0.322,0.3696,0.494,0.2978
+0,2026-12-05 16:47,M3_Bonus_Aug,Day 0.5 - M3 Round1,640,True,0.4512,0.247,0.4253,0.2539,0.0909,0.462,0.0,0.3218,0.3299,0.3831,0.5074,0.3094
+1,2026-12-05 17:13,M_Day1_rare_tail,Day 1 - rare_tail (640px),640,True,0.4623,0.2529,0.453,0.2507,0.0955,0.4745,0.0176,0.3294,0.3379,0.3992,0.5362,0.3241
+2,2026-12-05 17:40,M_Day2_hires_960,Day 2 - hires_960 (960px),960,True,0.5119,0.2815,0.4997,0.3174,0.1275,0.493,0.0561,0.3871,0.3983,0.3904,0.5645,0.346

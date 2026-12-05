@@ -307,14 +307,15 @@ def evaluate_checkpoint_full(
     img_dir: Path,
     tag: str,
     save_preds_path: Path | None = None,
+    eval_imgsz: int = IMGSZ,
 ) -> dict[str, Any]:
     """Chạy kết hợp cả `model.val()` chuẩn Ultralytics và bộ phân tích chuyên sâu theo kích thước/ngữ cảnh."""
     model = YOLO(str(weights_path))
     val_res = model.val(
         data=str(yaml_path),
         split="test",
-        imgsz=IMGSZ,
-        batch=BATCH_SIZE,
+        imgsz=eval_imgsz,
+        batch=max(4, BATCH_SIZE // 2) if eval_imgsz > 640 else BATCH_SIZE,
         workers=WORKERS,
         conf=0.001,
         verbose=False,
@@ -341,9 +342,9 @@ def evaluate_checkpoint_full(
         batch_paths = img_paths[start : start + chunk_size]
         results = model.predict(
             source=batch_paths,
-            imgsz=IMGSZ,
+            imgsz=eval_imgsz,
             conf=0.01,
-            batch=BATCH_SIZE * 2,
+            batch=BATCH_SIZE if eval_imgsz > 640 else BATCH_SIZE * 2,
             verbose=False,
         )
         for r in results:

@@ -76,7 +76,8 @@ public class M35TrafficVisionApp extends JFrame {
         this.rootDir = rootDir;
 
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
-        Path m3Path = rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
+        Path champPath = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
+        Path m3Path = Files.exists(champPath) ? champPath : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
         this.m0Detector = new Yolo26OnnxDetector(m0Path);
         this.m3Detector = new Yolo26OnnxDetector(m3Path);
 
@@ -285,8 +286,8 @@ public class M35TrafficVisionApp extends JFrame {
                 res0.detections().size(), res0.latencyMs(), 1000.0 / Math.max(1.0, res0.latencyMs())
             ));
             afterTitleLabel.setText(String.format(
-                "SAU TỐI ƯU (M3 ONNX): %d vật thể (%s so với M0)  |  %.1f ms (%.1f FPS)",
-                res3.detections().size(), deltaTxt, res3.latencyMs(), 1000.0 / Math.max(1.0, res3.latencyMs())
+                "SAU TỐI ƯU (Champion %dpx ONNX): %d vật thể (%s so với M0)  |  %.1f ms (%.1f FPS)",
+                m3Detector.getInputSize(), res3.detections().size(), deltaTxt, res3.latencyMs(), 1000.0 / Math.max(1.0, res3.latencyMs())
             ));
 
             int dispW = Math.max(580, (getWidth() - 60) / 2);
@@ -347,7 +348,8 @@ public class M35TrafficVisionApp extends JFrame {
      */
     private static void runCliVerification(Path rootDir) throws Exception {
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
-        Path m3Path = rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
+        Path champPath = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
+        Path m3Path = Files.exists(champPath) ? champPath : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
         System.out.println("=== KIỂM THỬ SỰ VẬN HÀNH CỦA JAVA ONNX RUNTIME (M0 vs M3) ===");
         System.out.println("Java Version : " + System.getProperty("java.version"));
         System.out.println("Model M0     : " + m0Path);

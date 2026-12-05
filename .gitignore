@@ -12,6 +12,8 @@ data/raw_meta/
 data/splits/*_meta.json
 *.cache
 artifacts_m35/reports/mining_pool_hardness_scores.json
+artifacts_m35/daily_registry/day*_selected_meta.json
+checkpoints/M_Day*_best.pt
 
 # Duplicate Training Weights & Base Pretrained Cache (Best checkpoints are preserved in checkpoints/)
 runs/
