@@ -17,7 +17,7 @@
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Side-by-side dashcam perception demo comparing Baseline M0 vs Continual Champion in rain, night glare, dense intersections, and native Java ONNX Runtime">
 
-*Real dashcam perception on frozen **BDD100K Test-Hard** scenes: **Baseline `M0` (`43.64%` mAP@50)** vs. **Continual Champion (`53.15%` mAP@50, `+9.51%` gain)** — rescuing occluded cyclists, night pedestrians, and distant signals on a single **8 GB consumer GPU**.*
+*Real dashcam perception on frozen **BDD100K Test-Hard** scenes: **Baseline `M0` (`43.64%` mAP@50)** vs. **Day-11 Continual Champion (`55.60%` mAP@50, `+11.96%` gain)** — rescuing occluded cyclists, night pedestrians, and distant signals on a single **8 GB consumer GPU**.*
 
 </div>
 
@@ -31,8 +31,8 @@ This repository provides a **complete, reproducible 5-stage Data-Centric AI + Co
 
 1. **SHA-256 Audited 5-Way Zero-Leakage Protocol**: Deduplicates `80,000` raw BDD100K frames by `ride_prefix` so frames from the same driving video clip never leak across `Train-Base (3.5k)`, `Mining Pool (5.5k)`, `Val (1k)`, `Test-Normal (1k)`, and `Test-Hard (1k)`.
 2. **Noise-Aware Hard-Example Mining & CVAT QC**: Combines VRU-weighted false-negative hardness scoring (`2.5×` critical weight) with FP ceiling clamping to avoid BDD100K missing-label traps—recovering **137 genuine unlabelled traffic objects** in the top-200 CVAT QC audit.
-3. **Zero Catastrophic Forgetting**: Eliminates classification-head warmup shock (`optimizer="MuSGD"`, `warmup_bias_lr=0.0`, `lr0=1e-3`, `close_mosaic=8`) paired with a **30% Dynamic Experience Replay Buffer**, improving daytime `Test-Normal mAP@50` by **`+8.32%`** alongside hard-domain gains.
-4. **Champion-vs-Challenger Daily Data Flywheel**: Automates multi-day continual evolution (`Rare-Tail Mining` $\rightarrow$ `960px Hi-Res Small-Object Upgrade` $\rightarrow$ `Hardness + Shannon Entropy Active Mining`) gated strictly on `Val` before promoting new `Champion_current.pt` & `.onnx` weights.
+3. **Zero Catastrophic Forgetting**: Eliminates classification-head warmup shock (`optimizer="MuSGD"`, `warmup_bias_lr=0.0`, `lr0=1e-3`, `close_mosaic=8`) paired with a **3-Tier Dynamic Experience Replay Buffer**, pushing daytime `Test-Normal mAP@50` past **`60.13%` (`+10.73%`)** alongside hard-domain gains.
+4. **Shuffled Tournament Hard-Mining Flywheel (`22,000` $\rightarrow$ `2,000` Holdout Vault)**: Automates 11 continual evolution rounds (`Rare-Tail` $\rightarrow$ `960px Hi-Res` $\rightarrow$ `3-Phase Shuffled Tournament Mining` with cross-batch borderline re-mixing, `Auto Missing-Label Noise Guard`, Val Promotion Gate, and `Model Soup` finale), sealing the final untouched **`2,000` images** in [holdout_2000_vault.json](artifacts_m35/daily_registry/holdout_2000_vault.json).
 5. **Cross-Language Zero-NMS Production Deployment**: Exports end-to-end `[1, 300, 6]` ONNX graphs deployed natively in both an **interactive 5-step Streamlit web suite** and a **standalone pure Java (`Swing + Microsoft ONNX Runtime`) desktop/CLI engine** with dynamic `640px` / `960px` tensor detection.
 
 ---
@@ -41,16 +41,19 @@ This repository provides a **complete, reproducible 5-stage Data-Centric AI + Co
 
 All models are evaluated independently on the **exact same frozen test suites**: **`Test-Hard`** (`1,000` adverse night/rain/small/occluded frames · `20,530` ground-truth objects) and **`Test-Normal`** (`1,000` daytime clear frames · `10,372` ground-truth objects) on an `NVIDIA GeForce RTX 2070 (8 GB VRAM)`.
 
-### 1. Continual Daily Evolution Flywheel (`M0` $\rightarrow$ `Day-3 Champion`)
+### 1. Continual Shuffled Hard-Mining Progression (`M0` $\rightarrow$ `Day-11 Champion` at `2,000`-Image Vault)
 
-| Stage / Model | Strategy & Input Resolution | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Small Objects `AP_small@50` | Night `mAP@50` | Rare `train` `AP@50` | `bike` `AP@50` | `rider` `AP@50` | Test-Normal `mAP@50` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`M0_Baseline`** | `3,500` Train-Base (`640px`) | `43.64%` | `24.05%` | `39.56%` | `25.32%` | `44.39%` | `0.00%` | `27.24%` | `32.20%` | `49.40%` |
-| **`M3_Bonus_Aug`** | Round-1 Hard + Replay + Synth (`640px`) | `45.12%` | `24.70%` | `42.53%` | `25.39%` | `46.20%` | `0.00%` | `32.18%` | `32.99%` | `50.74%` |
-| **`M_Day1_rare_tail`** | Rare-Tail Mining from 61k Stream (`640px`) | `46.23%` | `25.29%` | `45.30%` | `25.07%` | `47.45%` | `1.76%` | `32.94%` | `33.79%` | `53.62%` |
-| **`M_Day2_hires_960`** | Small-Object Hi-Res Transition (`960px`) | `51.19%` | `28.15%` | **`49.97%`** | `31.74%` | `49.30%` | `5.61%` | **`38.71%`** | `39.83%` | `56.45%` |
-| **`M_Day3_active_mining`** 🏆 | Hardness + Entropy Active Mining (`960px`) | **`53.15%`** | **`29.58%`** | `47.47%` | **`32.08%`** | **`52.34%`** | **`21.00%`** | `38.37%` | **`40.58%`** | **`57.72%`** |
-| **Net Gain vs. `M0`** | *Same `YOLO26s` Backbone (~9.5M params)* | **`+9.51%`** | **`+5.53%`** | **`+7.91%`** | **`+6.76%`** | **`+7.95%`** | **`+21.00%`** | **`+11.13%`** | **`+8.38%`** | **`+8.32%`** |
+| Stage / Model | Strategy & Pool Remaining | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Small Objects `AP_small@50` | Night `mAP@50` | Rare `train` `AP@50` | `bike` `AP@50` | `rider` `AP@50` | `motor` `AP@50` | Test-Normal `mAP@50` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline`** | `3,500` Train-Base (`640px`) | `43.64%` | `24.05%` | `39.56%` | `25.32%` | `44.39%` | `0.00%` | `27.24%` | `32.20%` | `36.96%` | `49.40%` |
+| **`M3_Bonus_Aug`** | Round-1 Hard + Replay + Synth (`640px`) | `45.12%` | `24.70%` | `42.53%` | `25.39%` | `46.20%` | `0.00%` | `32.18%` | `32.99%` | `38.31%` | `50.74%` |
+| **`M_Day1_rare_tail`** | Rare-Tail Stream Mining (`640px`) | `46.23%` | `25.29%` | `45.30%` | `25.07%` | `47.45%` | `1.76%` | `32.94%` | `33.79%` | `39.92%` | `53.62%` |
+| **`M_Day2_hires_960`** | Small-Object Hi-Res Upgrade (`960px`) | `51.19%` | `28.15%` | `49.97%` | `31.74%` | `49.30%` | `5.61%` | `38.71%` | `39.83%` | `39.04%` | `56.45%` |
+| **`M_Day3_active_mining`** | Hardness + Entropy Mining (`Pool: 22k`) | `53.15%` | `29.58%` | `47.47%` | `32.08%` | `52.34%` | `21.00%` | `38.37%` | `40.58%` | `39.09%` | `57.72%` |
+| **`M_Day6_PhaI_tourn`** | Shuffled Tournament Pha I (`Pool -> 14.5k`) | `55.40%` | `31.04%` | `49.72%` | `32.71%` | `53.59%` | **`21.04%`** | `41.55%` | `46.48%` | `47.22%` | **`60.18%`** |
+| **`M_Day9_PhaII_tourn`** | Noise-Guarded Tournament Pha II (`Pool -> 7k`) | **`55.83%`** | **`31.52%`** | `50.46%` | **`33.53%`** | **`55.22%`** | **`21.26%`** | **`42.11%`** | `46.29%` | **`48.12%`** | `60.10%` |
+| **`M_Day11_PhaIII_tourn`** 🏆 | Final Convergence & Model Soup (`Pool -> 2k`) | **`55.60%`** | `31.21%` | **`51.47%`** | `33.48%` | `54.50%` | `20.85%` | `41.56%` | **`46.65%`** | `47.33%` | `60.13%` |
+| **Net Gain (`D11` vs. `M0`)** | *Same `YOLO26s` Backbone (~9.5M params)* | **`+11.96%`** | **`+7.16%`** | **`+11.91%`** | **`+8.16%`** | **`+10.11%`** | **`+20.85%`** | **`+14.32%`** | **`+14.45%`** | **`+10.37%`** | **`+10.73%`** |
 
 <p align="center">
   <img src="artifacts_m35/daily_registry/daily_evolution_curve.png" width="96%" alt="Continual Day-by-Day Model Evolution Curve across Test-Hard, Test-Normal, Night, Rare Classes, and Small Objects">
@@ -174,7 +177,8 @@ autonomous-driving-perception-ai/
 │   └── M35TrafficVisionApp.java        # Side-by-side Swing desktop app & headless --cli runner
 ├── src/
 │   ├── config.py                       # Central classes, quotas, hyperparameters & M35_DATA_DIR
-│   ├── daily_evolve.py                 # Champion-vs-Challenger continual evolution flywheel
+│   ├── daily_evolve.py                 # Daily Champion-vs-Challenger continual evolution flywheel
+│   ├── shuffled_tournament_evolve.py   # 3-phase shuffled tournament hard-mining down to 2,000-image vault
 │   ├── step1_prepare_bdd100k.py        # Parallel ingestion, quality filter & SHA-256 split audit
 │   ├── step2_train_m0.py               # Baseline M0 training & BEFORE benchmark
 │   ├── step3_hard_mining_qc.py         # Stratified hardness scoring & CVAT 1.1 XML noise QC

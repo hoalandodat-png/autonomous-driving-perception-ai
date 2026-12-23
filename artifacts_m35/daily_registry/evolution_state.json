@@ -1,11 +1,11 @@
 {
-  "current_day": 3,
-  "champion_tag": "M_Day3_active_mining",
-  "champion_weights": "checkpoints\\Champion_current.pt",
+  "current_day": 11,
+  "champion_tag": "M_Day11_PhaIII_tourn",
+  "champion_weights": "checkpoints/Champion_current.pt",
   "champion_imgsz": 960,
-  "champion_val_fitness": 0.30387,
-  "champion_val_mAP50": 0.5043,
-  "champion_val_mAP50_95": 0.2816,
+  "champion_val_fitness": 0.32351,
+  "champion_val_mAP50": 0.5225,
+  "champion_val_mAP50_95": 0.3014,
   "used_train_files": [
     "0000f77c-6257be58.jpg",
     "00091078-cedbfea7.jpg",
@@ -22454,5 +22454,6 @@
     "fe095fe7",
     "fe0b200a",
     "fe0e0298"
-  ]
+  ],
+  "remaining_shuffled_pool": 2000
 }

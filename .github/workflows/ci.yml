@@ -34,8 +34,10 @@ jobs:
 
           with Path('artifacts_m35/daily_registry/daily_evolution_log.csv').open(encoding='utf-8') as f:
               rows = list(csv.DictReader(f))
-          assert len(rows) >= 5, 'Expected continual evolution benchmark rows'
-          assert float(rows[-1]['hard_mAP50']) > 0.53, 'Expected Day-3 Champion > 53% Hard mAP@50'
+          assert len(rows) >= 13, 'Expected full 11-round continual evolution benchmark rows'
+          assert float(rows[-1]['hard_mAP50']) > 0.55, 'Expected Day-11 Champion > 55% Hard mAP@50'
+          vault = json.loads(Path('artifacts_m35/daily_registry/holdout_2000_vault.json').read_text(encoding='utf-8'))
+          assert vault['remaining_count'] == 2000, 'Expected exact 2,000 sealed holdout images'
           print('Zero-leakage audit & continual evolution metrics verified successfully.')
           "
 

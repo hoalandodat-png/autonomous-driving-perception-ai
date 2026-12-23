@@ -16,7 +16,7 @@
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Demo đối chiếu trực quan Trước (M0 Baseline) và Sau tối ưu (Continual Champion) trên cảnh mưa đêm, giao lộ đông đúc và ứng dụng Java ONNX Runtime">
 
-*Đối chiếu nhận diện thực tế trên tập kiểm thử đóng băng **BDD100K Test-Hard**: **Mô hình gốc `M0` (`43.64%` mAP@50)** vs. **Mô hình Vô địch Tiến hóa Liên tục (`53.15%` mAP@50, tăng `+9.51%`)** — cứu sống hiệu quả người đi xe đạp trong mưa đêm, người đi bộ bị che khuất và đèn tín hiệu ở xa chỉ trên **1 GPU 8 GB VRAM**.*
+*Đối chiếu nhận diện thực tế trên tập kiểm thử đóng băng **BDD100K Test-Hard**: **Mô hình gốc `M0` (`43.64%` mAP@50)** vs. **Mô hình Vô địch Chuỗi Xáo trộn 11 Vòng (`55.60%` mAP@50, tăng `+11.96%`)** — cứu sống hiệu quả người đi xe đạp trong mưa đêm, người đi bộ bị che khuất và đèn tín hiệu ở xa chỉ trên **1 GPU 8 GB VRAM**.*
 
 </div>
 
@@ -36,16 +36,19 @@
 
 Toàn bộ mô hình đều khóa cùng kiến trúc **`YOLO26s`** (`~9.5M` tham số sau hợp nhất, `20.8 GFLOPs`) và đo độc lập trên cùng 2 tập kiểm thử đóng băng `Test-Hard (1.000 ảnh, 20.530 vật thể)` và `Test-Normal (1.000 ảnh, 10.372 vật thể)` trên GPU `NVIDIA GeForce RTX 2070 (8 GB VRAM)`.
 
-### 1. Bảng Tiến Hóa Mô Hình Liên Tục Qua Từng Ngày (`M0` $\rightarrow$ `Champion Ngày 3`)
+### 1. Bảng Tiến Hóa Xáo Trộn Săn Ca Khó Liên Tục Qua 11 Vòng (`M0` $\rightarrow$ `Champion Vòng 11` tại Mốc `2.000` Ảnh)
 
-| Giai đoạn / Mô hình | Chiến lược Dữ liệu & Độ phân giải | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Vật thể nhỏ `AP_small@50` | Ban đêm `Night mAP@50` | Lớp hiếm `train` | Lớp `bike` | Lớp `rider` | Test-Normal `mAP@50` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`M0_Baseline`** | `3.500` Train-Base gốc (`640px`) | `43.64%` | `24.05%` | `39.56%` | `25.32%` | `44.39%` | `0.00%` | `27.24%` | `32.20%` | `49.40%` |
-| **`M3_Bonus_Aug`** | Vòng 1 Hard + Replay + Synth (`640px`) | `45.12%` | `24.70%` | `42.53%` | `25.39%` | `46.20%` | `0.00%` | `32.18%` | `32.99%` | `50.74%` |
-| **`M_Day1_rare_tail`** | Đãi lớp hiếm từ 61k ảnh dư (`640px`) | `46.23%` | `25.29%` | `45.30%` | `25.07%` | `47.45%` | `1.76%` | `32.94%` | `33.79%` | `53.62%` |
-| **`M_Day2_hires_960`** | Nâng chuẩn phân giải vật thể nhỏ (`960px`) | `51.19%` | `28.15%` | **`49.97%`** | `31.74%` | `49.30%` | `5.61%` | **`38.71%`** | `39.83%` | `56.45%` |
-| **`M_Day3_active_mining`** 🏆 | Active Mining Độ khó + Entropy (`960px`) | **`53.15%`** | **`29.58%`** | `47.47%` | **`32.08%`** | **`52.34%`** | **`21.00%`** | `38.37%` | **`40.58%`** | **`57.72%`** |
-| **Mức Tăng Ròng so với `M0`** | *Giữ nguyên kiến trúc `YOLO26s` (~9.5M)* | **`+9.51%`** | **`+5.53%`** | **`+7.91%`** | **`+6.76%`** | **`+7.95%`** | **`+21.00%`** | **`+11.13%`** | **`+8.38%`** | **`+8.32%`** |
+| Giai đoạn / Mô hình | Chiến lược & Số ảnh còn trong bể | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Vật thể nhỏ `AP_small@50` | Ban đêm `Night mAP@50` | Lớp hiếm `train` | Lớp `bike` | Lớp `rider` | Lớp `motor` | Test-Normal `mAP@50` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline`** | `3.500` Train-Base gốc (`640px`) | `43.64%` | `24.05%` | `39.56%` | `25.32%` | `44.39%` | `0.00%` | `27.24%` | `32.20%` | `36.96%` | `49.40%` |
+| **`M3_Bonus_Aug`** | Vòng 1 Hard + Replay + Synth (`640px`) | `45.12%` | `24.70%` | `42.53%` | `25.39%` | `46.20%` | `0.00%` | `32.18%` | `32.99%` | `38.31%` | `50.74%` |
+| **`M_Day1_rare_tail`** | Đãi lớp hiếm đuôi dài (`640px`) | `46.23%` | `25.29%` | `45.30%` | `25.07%` | `47.45%` | `1.76%` | `32.94%` | `33.79%` | `39.92%` | `53.62%` |
+| **`M_Day2_hires_960`** | Nâng chuẩn phân giải `960px` | `51.19%` | `28.15%` | `49.97%` | `31.74%` | `49.30%` | `5.61%` | `38.71%` | `39.83%` | `39.04%` | `56.45%` |
+| **`M_Day3_active_mining`** | Active Mining (`Bể: 22.000`) | `53.15%` | `29.58%` | `47.47%` | `32.08%` | `52.34%` | `21.00%` | `38.37%` | `40.58%` | `39.09%` | `57.72%` |
+| **`M_Day6_PhaI_tourn`** | Xáo trộn Pha I (`Bể -> 14.500`) | `55.40%` | `31.04%` | `49.72%` | `32.71%` | `53.59%` | **`21.04%`** | `41.55%` | `46.48%` | `47.22%` | **`60.18%`** |
+| **`M_Day9_PhaII_tourn`** | Xáo trộn Pha II + Noise-Guard (`Bể -> 7.000`) | **`55.83%`** | **`31.52%`** | `50.46%` | **`33.53%`** | **`55.22%`** | **`21.26%`** | **`42.11%`** | `46.29%` | **`48.12%`** | `60.10%` |
+| **`M_Day11_PhaIII_tourn`** 🏆 | Chốt hạ Pha III & Niêm phong (`Bể -> 2.000`) | **`55.60%`** | `31.21%` | **`51.47%`** | `33.48%` | `54.50%` | `20.85%` | `41.56%` | **`46.65%`** | `47.33%` | `60.13%` |
+| **Mức Tăng Ròng (`D11` vs `M0`)** | *Giữ nguyên kiến trúc `YOLO26s` (~9.5M)* | **`+11.96%`** | **`+7.16%`** | **`+11.91%`** | **`+8.16%`** | **`+10.11%`** | **`+20.85%`** | **`+14.32%`** | **`+14.45%`** | **`+10.37%`** | **`+10.73%`** |
 
 <p align="center">
   <img src="artifacts_m35/daily_registry/daily_evolution_curve.png" width="96%" alt="Đường cong Tiến hóa Mô hình qua từng ngày">
