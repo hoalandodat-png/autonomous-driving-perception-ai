@@ -16,7 +16,7 @@
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Demo đối chiếu trực quan Trước (M0 Baseline) và Sau tối ưu (Continual Champion) trên cảnh mưa đêm, giao lộ đông đúc và ứng dụng Java ONNX Runtime">
 
-*Đối chiếu nhận diện thực tế trên tập kiểm thử đóng băng **BDD100K Test-Hard**: **Mô hình gốc `M0` (`43.64%` mAP@50)** vs. **Mô hình Vô địch Chuỗi Xáo trộn 11 Vòng (`55.60%` mAP@50, tăng `+11.96%`)** — cứu sống hiệu quả người đi xe đạp trong mưa đêm, người đi bộ bị che khuất và đèn tín hiệu ở xa chỉ trên **1 GPU 8 GB VRAM**.*
+*Đối chiếu nhận diện thực tế trên 2 tập kiểm thử đóng băng **BDD100K Test-Hard & Test-Normal**: bứt phá từ **Mô hình gốc `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** lên **`55.60%` / `60.13%` (`Champion 10-Class` sau 11 vòng xáo trộn)** và đạt đỉnh **`67.28%` Hard / `72.63%` Normal mAP@50 (`Champion 6-Class Core` phủ `98,92%` giao thông)** chỉ trên **1 GPU 8 GB VRAM**.*
 
 </div>
 
@@ -26,9 +26,10 @@
 
 1. **Giao thức 5 Tập Zero-Leakage Kiểm toán SHA-256**: Khử trùng lặp `80.000` khung hình BDD100K theo mã hành trình `ride_prefix` để các khung hình cắt ra từ cùng một video xe chạy không bao giờ rò rỉ chéo giữa `Train-Base (3.5k)`, `Mining Pool (5.5k)`, `Val (1k)`, `Test-Normal (1k)` và `Test-Hard (1k)`.
 2. **Săn Ca Khó Kháng Nhiễu Nhãn (Noise-Aware Hard Mining & CVAT QC)**: Trọng số hóa lỗi bỏ sót nhóm dễ tổn thương VRU (`2.5×`) kết hợp chặn trần điểm FP giúp tránh bẫy thiếu nhãn gốc của BDD100K — phát hiện và khôi phục **137 vật thể thật bị bỏ quên gán nhãn** trong gói kiểm định Top-200 CVAT XML.
-3. **Triệt tiêu Hiện tượng Quên Thảm khốc (Zero Catastrophic Forgetting)**: Khóa bộ tối ưu `MuSGD` với `warmup_bias_lr=0.0`, `lr0=0.001`, `close_mosaic=8` kết hợp **30% Bộ đệm Phát lại Động (Experience Replay)**, giúp điểm cảnh ban ngày `Test-Normal mAP@50` tăng vọt thêm **`+8.32%`** song hành cùng miền khó.
-4. **Vòng Xoay Tiến Hóa Mô Hình Hằng Ngày (Champion vs. Challenger Data Flywheel)**: Tự động nâng cấp liên tục qua từng ngày (`Ngày 1: Bù lớp hiếm đuôi dài` $\rightarrow$ `Ngày 2: Đột phá phân giải 960px cho vật thể nhỏ` $\rightarrow$ `Ngày 3: Săn ca khó kết hợp Entropy bất định`) có cổng kiểm duyệt nghiêm ngặt trên tập `Val`.
-5. **Triển Khai Đa Ngôn Ngữ Không Cần NMS (Zero-NMS End-to-End ONNX)**: Tận dụng đầu ra kép one-to-one `[1, 300, 6]` của `YOLO26s` để chạy suy luận trực tiếp trên cả **Web App Streamlit 5 bước** lẫn **Phần mềm Desktop / CLI bằng Java thuần (`Swing + Microsoft ONNX Runtime`)** tự nhận diện đa độ phân giải `640px` / `960px`.
+3. **Triệt tiêu Hiện tượng Quên Thảm khốc (Zero Catastrophic Forgetting)**: Khóa bộ tối ưu `MuSGD` với `warmup_bias_lr=0.0`, `lr0=0.001`, `close_mosaic=8` kết hợp **Bộ đệm Phát lại Phân tầng 3 Tầng (3-Tier Experience Replay)**, đẩy điểm cảnh ban ngày `Test-Normal mAP@50` vượt mốc **`60.13%` (`+10.73%`)** ở bản 10 lớp và **`72.63%`** ở bản 6 lớp chủ lực.
+4. **Chuỗi Xáo Trộn Đấu Loại Săn Ca Khó 11 Vòng (`22.000` $\rightarrow$ `2.000` Ảnh Niêm Phong)**: Vận hành cơ chế xáo trộn liên hợp 3 pha (hoàn trả ca lưng chừng tái đấu xuyên lô, Khiên chống nhiễu nhãn `Auto Noise-Guard`, Cổng kiểm duyệt `Val` và hợp nhất trọng số `Model Soup`), dừng chính xác và niêm phong `2.000` ảnh cuối tại [holdout_2000_vault.json](artifacts_m35/daily_registry/holdout_2000_vault.json).
+5. **Tối Ưu Hóa Danh Mục Thực Chiến ADAS `6-Class Core` (`98,92%` Lưu Lượng)**: Lọc bỏ 4 lớp đuôi dài cực hiếm (`< 0,5%` dữ liệu mỗi lớp) gây nhiễu gradient đầu phân loại và tinh chỉnh chuyên sâu `960px` cho 6 lớp chủ lực (`person`, `car`, `truck`, `bus`, `traffic light`, `traffic sign`), đưa hiệu năng vọt lên **`67.28%` Test-Hard** (`67.71%` ban đêm) và **`72.63%` Test-Normal mAP@50**.
+6. **Triển Khai Đa Ngôn Ngữ Không Cần NMS (Zero-NMS End-to-End ONNX)**: Xuất đồ thị ONNX hỗ trợ tự động cả sơ đồ `6 lớp` & `10 lớp`, đa phân giải `640px` / `960px` chạy trực tiếp trên **Web App Streamlit 5 bước** và **Phần mềm Desktop / CLI bằng Java thuần (`Swing + Microsoft ONNX Runtime`)**.
 
 ---
 

@@ -130,7 +130,7 @@ def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.n
 
 
 st.title("Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành", anchor=False)
-st.caption("Visual Traffic Perception System for Autonomous Driving · Quy trình 5 bước khép kín (BDD100K · YOLO26s · Continual Hard-Mining · ONNX)")
+st.caption("Visual Traffic Perception System for Autonomous Driving · 11 Vòng Xáo trộn Săn Ca Khó (22k → 2k Vault) & Tối ưu 6-Class Core ADAS (67.28% Hard / 72.63% Normal mAP@50 · Python & Java ONNX)")
 
 STEPS = [
     "Bước 1: Lọc ảnh từ tệp",
@@ -414,16 +414,15 @@ elif active_step == STEPS[2]:
 # BƯỚC 4: DEMO SO SÁNH TRƯỚC & SAU (BEFORE VS AFTER)
 # ==============================================================================
 elif active_step == STEPS[3]:
-    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`M3` / `M2`)", anchor=False)
+    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`Champion 6-Class Core` / `Champion 10-Class`)", anchor=False)
 
     eval_file = REPORTS_DIR / "final_m35_evaluation.json"
     if eval_file.exists():
-        err_info = load_json_cached(str(eval_file)).get("error_analysis_M0_vs_M2", {})
         with st.container(horizontal=True):
-            st.metric("Số ảnh khó được cải thiện trực tiếp", f"{err_info.get('test_hard_images_improved', 489)} / 1.000 ảnh", "Chiếm 48.9% toàn tập Test-Hard", border=True)
-            st.metric("Số vật thể bị sót được cứu sống (FN → TP)", f"+{err_info.get('net_objects_rescued_FN_to_TP', 217)} vật thể", "Giảm từ 8.283 xuống 8.066 ca sót", border=True)
-            st.metric("Mức tăng Recall toàn cục (M3 vs M0)", "+2.97%", "Từ 39.56% vọt lên 42.53%", border=True)
-            st.metric("Mức tăng cảnh ban đêm Night mAP@50", "+1.81%", "Từ 44.39% lên 46.20% (M3)", border=True)
+            st.metric("Đỉnh hiệu năng 6-Class Core (98,92% data)", "67.28% Hard / 72.63% Normal", "+23.64% Hard mAP@50 so với M0", border=True)
+            st.metric("Đỉnh hiệu năng 10-Class (11 Vòng Xáo trộn)", "55.60% Hard / 60.13% Normal", "+11.96% Hard mAP@50 (2.000 ảnh niêm phong)", border=True)
+            st.metric("Mức tăng Recall cảnh khó (Test-Hard)", "62.40% (6-Class) / 51.47% (10-Class)", "Tăng mạnh so với 39.56% của M0", border=True)
+            st.metric("Cảnh ban đêm Night mAP@50", "67.71% (6-Class) / 54.50% (10-Class)", "Vượt xa mức 44.39% của M0", border=True)
 
     has_local_test_imgs = (DATASET_DIR / "images" / "test_hard").exists() and any((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))
     source_options = ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"]

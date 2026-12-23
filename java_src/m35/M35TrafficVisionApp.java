@@ -37,10 +37,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ứng dụng Desktop Java (Swing + Microsoft ONNX Runtime) cho Đề tài M35.
- * So sánh trực tiếp mô hình TRƯỚC tối ưu (M0_baseline_best.onnx) và SAU tối ưu (M3_bonus_aug_best.onnx).
+ * Ứng dụng Desktop Java (Swing + Microsoft ONNX Runtime) cho Hệ thống Nhận thức Thị giác Giao thông Xe Tự Hành.
+ * So sánh trực tiếp mô hình TRƯỚC tối ưu (M0_baseline_best.onnx) và SAU tối ưu (Champion_6class_core.onnx / Champion_current.onnx).
  *
- * - Chạy giao diện Desktop: bấm nút Run trực tiếp trên IntelliJ IDEA.
+ * - Chạy giao diện Desktop: bấm nút Run trực tiếp trên IntelliJ IDEA hoặc chạy run_java_demo.bat.
  * - Chạy kiểm thử dòng lệnh (CLI): truyền tham số --cli
  */
 public class M35TrafficVisionApp extends JFrame {
@@ -76,8 +76,9 @@ public class M35TrafficVisionApp extends JFrame {
         this.rootDir = rootDir;
 
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
-        Path champPath = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(champPath) ? champPath : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
+        Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
+        Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
+        Path m3Path = Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"));
         this.m0Detector = new Yolo26OnnxDetector(m0Path);
         this.m3Detector = new Yolo26OnnxDetector(m3Path);
 
@@ -141,7 +142,7 @@ public class M35TrafficVisionApp extends JFrame {
 
         JPanel rightCard = new JPanel(new BorderLayout(0, 6));
         rightCard.setBorder(BorderFactory.createLineBorder(new Color(37, 99, 235), 2, true));
-        afterTitleLabel = new JLabel("SAU TỐI ƯU: M3 (Hard + Replay + Synth) ONNX", SwingConstants.CENTER);
+        afterTitleLabel = new JLabel("SAU TỐI ƯU: Champion ONNX (960px · 6-Class Core / 10-Class)", SwingConstants.CENTER);
         afterTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 15));
         afterTitleLabel.setForeground(new Color(29, 78, 216));
         afterTitleLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
@@ -155,7 +156,7 @@ public class M35TrafficVisionApp extends JFrame {
 
         // 3. Bảng thống kê từng lớp vật thể ở phía dưới
         classTableModel = new DefaultTableModel(
-            new Object[]{"Lớp vật thể (Class)", "Trước tối ưu (M0 ONNX)", "Sau tối ưu (M3 ONNX)", "Chênh lệch (M3 - M0)"}, 0
+            new Object[]{"Lớp vật thể (Class)", "Trước tối ưu (M0 ONNX)", "Sau tối ưu (Champion ONNX)", "Chênh lệch (Champion - M0)"}, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -360,12 +361,13 @@ public class M35TrafficVisionApp extends JFrame {
      */
     private static void runCliVerification(Path rootDir) throws Exception {
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
-        Path champPath = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(champPath) ? champPath : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx");
-        System.out.println("=== KIỂM THỬ SỰ VẬN HÀNH CỦA JAVA ONNX RUNTIME (M0 vs M3) ===");
-        System.out.println("Java Version : " + System.getProperty("java.version"));
-        System.out.println("Model M0     : " + m0Path);
-        System.out.println("Model M3     : " + m3Path);
+        Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
+        Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
+        Path m3Path = Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"));
+        System.out.println("=== KIỂM THỬ SỰ VẬN HÀNH CỦA JAVA ONNX RUNTIME (M0 vs CHAMPION) ===");
+        System.out.println("Java Version   : " + System.getProperty("java.version"));
+        System.out.println("Model Baseline : " + m0Path.getFileName());
+        System.out.println("Model Champion : " + m3Path.getFileName());
 
         try (Yolo26OnnxDetector d0 = new Yolo26OnnxDetector(m0Path);
              Yolo26OnnxDetector d3 = new Yolo26OnnxDetector(m3Path)) {

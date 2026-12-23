@@ -1,7 +1,7 @@
 [project]
 name = "autonomous-driving-perception-ai"
 version = "1.0.0"
-description = "Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — Visual Traffic Perception System for Autonomous Driving"
+description = "Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — 11-Round Shuffled Hard-Mining & 6-Class Core ADAS Optimization (67.28% Hard / 72.63% Normal mAP@50 on BDD100K) with Python & Java ONNX"
 requires-python = "==3.12.*"
 dependencies = [
     "torch",

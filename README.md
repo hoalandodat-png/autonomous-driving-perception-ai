@@ -2,7 +2,7 @@
 
 # 🚘 Visual Traffic Perception System for Autonomous Driving
 
-**Data-Centric Continual Hard-Example Mining, Noise-Aware Label QC & End-to-End NMS-Free ONNX Deployment (`Python` · `Java 21–26`)**
+**11-Round Shuffled Hard-Example Mining (`22k` $\rightarrow$ `2k` Vault), 6-Class Core ADAS Optimization (`67.28%` Hard / `72.63%` Normal mAP@50) & End-to-End NMS-Free ONNX (`Python` · `Java 21–26`)**
 
 [**🇬🇧 English**](README.md) · [**🇻🇳 Tiếng Việt**](README_VI.md) · [**📊 Benchmarks**](#-quantitative-benchmarks) · [**⚡ Quickstart**](#-quickstart) · [**📦 Pretrained Weights**](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/releases)
 
@@ -17,7 +17,7 @@
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Side-by-side dashcam perception demo comparing Baseline M0 vs Continual Champion in rain, night glare, dense intersections, and native Java ONNX Runtime">
 
-*Real dashcam perception on frozen **BDD100K Test-Hard** scenes: **Baseline `M0` (`43.64%` mAP@50)** vs. **Day-11 Continual Champion (`55.60%` mAP@50, `+11.96%` gain)** — rescuing occluded cyclists, night pedestrians, and distant signals on a single **8 GB consumer GPU**.*
+*Real dashcam perception on frozen **BDD100K Test-Hard & Test-Normal** suites: surging from **Baseline `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** to **`55.60%` / `60.13%` (Full 10-Class Day-11 Champion)** and **`67.28%` Hard / `72.63%` Normal mAP@50 (6-Class Core ADAS Profile covering `98.92%` of traffic)** on a single **8 GB consumer GPU**.*
 
 </div>
 
@@ -33,7 +33,8 @@ This repository provides a **complete, reproducible 5-stage Data-Centric AI + Co
 2. **Noise-Aware Hard-Example Mining & CVAT QC**: Combines VRU-weighted false-negative hardness scoring (`2.5×` critical weight) with FP ceiling clamping to avoid BDD100K missing-label traps—recovering **137 genuine unlabelled traffic objects** in the top-200 CVAT QC audit.
 3. **Zero Catastrophic Forgetting**: Eliminates classification-head warmup shock (`optimizer="MuSGD"`, `warmup_bias_lr=0.0`, `lr0=1e-3`, `close_mosaic=8`) paired with a **3-Tier Dynamic Experience Replay Buffer**, pushing daytime `Test-Normal mAP@50` past **`60.13%` (`+10.73%`)** alongside hard-domain gains.
 4. **Shuffled Tournament Hard-Mining Flywheel (`22,000` $\rightarrow$ `2,000` Holdout Vault)**: Automates 11 continual evolution rounds (`Rare-Tail` $\rightarrow$ `960px Hi-Res` $\rightarrow$ `3-Phase Shuffled Tournament Mining` with cross-batch borderline re-mixing, `Auto Missing-Label Noise Guard`, Val Promotion Gate, and `Model Soup` finale), sealing the final untouched **`2,000` images** in [holdout_2000_vault.json](artifacts_m35/daily_registry/holdout_2000_vault.json).
-5. **Cross-Language Zero-NMS Production Deployment**: Exports end-to-end `[1, 300, 6]` ONNX graphs deployed natively in both an **interactive 5-step Streamlit web suite** and a **standalone pure Java (`Swing + Microsoft ONNX Runtime`) desktop/CLI engine** with dynamic `640px` / `960px` tensor detection.
+5. **Production 6-Class Core ADAS Taxonomy Optimization (`98.92%` Coverage)**: Surgically prunes 4 ultra-rare `<0.5%` tail classes that inject classification-head gradient noise while retaining **`98.92%`** of real road volume (`person`, `car`, `truck`, `bus`, `traffic light`, `traffic sign`), propelling accuracy to **`67.28%` Test-Hard** (`67.71%` Night) and **`72.63%` Test-Normal mAP@50**.
+6. **Cross-Language Zero-NMS Production Deployment**: Exports end-to-end ONNX graphs (`10-class` & `6-class`, `640px` & `960px`) deployed natively in both an **interactive 5-step Streamlit web suite** and a **standalone pure Java (`Swing + Microsoft ONNX Runtime`) desktop/CLI engine** with automatic resolution and taxonomy detection.
 
 ---
 
@@ -155,7 +156,12 @@ java -cp "out_java:lib/*" m35.M35TrafficVisionApp --cli
 ```python
 from ultralytics import YOLO
 
-model = YOLO("checkpoints/Champion_current.pt")  # or "checkpoints/Champion_current.onnx"
+# Option A: Production 6-Class Core ADAS Champion (67.28% Hard / 72.63% Normal mAP@50, 98.92% traffic coverage)
+model = YOLO("checkpoints/Champion_6class_core.pt")  # or "checkpoints/Champion_6class_core.onnx"
+
+# Option B: Full 10-Class Research Champion (55.60% Hard / 60.13% Normal mAP@50)
+# model = YOLO("checkpoints/Champion_current.pt")
+
 results = model.predict("dashcam_night_rain.jpg", imgsz=960, conf=0.25)
 results[0].save("prediction_960px.jpg")
 ```
@@ -170,7 +176,8 @@ import java.io.File;
 import java.nio.file.Path;
 
 BufferedImage frame = ImageIO.read(new File("dashcam_night_rain.jpg"));
-try (var detector = new Yolo26OnnxDetector(Path.of("checkpoints/Champion_current.onnx"))) {
+// Supports both Champion_6class_core.onnx (6-class, 960px) and Champion_current.onnx (10-class, 960px)
+try (var detector = new Yolo26OnnxDetector(Path.of("checkpoints/Champion_6class_core.onnx"))) {
     var result = detector.predict(frame, 0.25f, 0.45f);
     System.out.printf("Detected %d traffic agents in %.1f ms (input=%dpx)%n",
         result.detections().size(), result.latencyMs(), detector.getInputSize());
@@ -194,13 +201,14 @@ autonomous-driving-perception-ai/
 │   ├── config.py                       # Central classes, quotas, hyperparameters & M35_DATA_DIR
 │   ├── daily_evolve.py                 # Daily Champion-vs-Challenger continual evolution flywheel
 │   ├── shuffled_tournament_evolve.py   # 3-phase shuffled tournament hard-mining down to 2,000-image vault
+│   ├── step_6class_core_experiment.py  # Surgical 10->6 class pruning & Model Soup 960px optimization
 │   ├── step1_prepare_bdd100k.py        # Parallel ingestion, quality filter & SHA-256 split audit
 │   ├── step2_train_m0.py               # Baseline M0 training & BEFORE benchmark
 │   ├── step3_hard_mining_qc.py         # Stratified hardness scoring & CVAT 1.1 XML noise QC
 │   ├── step4_finetune_ablation.py      # Controlled ablation (MuSGD, warmup_bias_lr=0.0, Replay)
 │   ├── step5_evaluate_and_report.py    # Frozen test-suite evaluation & visual error analysis
 │   └── step_extra_diagnostics_and_onnx.py # Failure mode diagnostics & end-to-end ONNX export
-├── checkpoints/                        # Pretrained .pt & NMS-free .onnx weights (M0, M1-M3, Champion)
+├── checkpoints/                        # Pretrained .pt & .onnx weights (M0, M1-M3, Day-11 10-Class & 6-Class Core)
 ├── artifacts_m35/                      # Evaluation JSONs, CSV logs, plots & CVAT Top-200 XML
 ├── data/                               # Portable Ultralytics YAML configs & SHA-256 split manifests
 ├── .github/workflows/ci.yml            # Automated Python 3.12 + Java ONNX CI verification

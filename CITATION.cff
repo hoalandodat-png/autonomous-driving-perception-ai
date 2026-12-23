@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Visual Traffic Perception System for Autonomous Driving: Continual Hard-Example Mining & End-to-End ONNX Deployment"
+title: "Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, 6-Class Core ADAS Optimization & End-to-End ONNX Deployment"
 message: "If you use this software, benchmark protocol, or pretrained models in your research or engineering work, please cite it using the metadata below."
 type: software
 authors:
