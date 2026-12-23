@@ -435,7 +435,8 @@ elif active_step == STEPS[3]:
     )
 
     after_models = {
-        "Champion_Current (Mô hình Vô địch mới nhất qua các ngày)": CKPT_DIR / "Champion_current.pt",
+        "Champion_6Class_Core (Tinh gọn 6 lớp 98,92% data — 67.28% Hard / 72.63% Normal)": CKPT_DIR / "Champion_6class_core.pt",
+        "Champion_Current (10 lớp đầy đủ — 55.60% Hard / 60.13% Normal)": CKPT_DIR / "Champion_current.pt",
         "M3_Bonus_Aug (Tối ưu Vòng 1 — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
         "M2_Hard_Replay (Chuẩn mực — 1.200 Hard + 350 Replay)": CKPT_DIR / "M2_hard_replay_best.pt",
         "M1_Hard_Only (Chỉ dùng 1.200 ca khó)": CKPT_DIR / "M1_hard_only_best.pt",
@@ -512,7 +513,9 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_Current" in chosen_after_name and evo_st_path.exists():
+            if "Champion_6Class_Core" in chosen_after_name:
+                after_imgsz = 960
+            elif "Champion_Current" in chosen_after_name and evo_st_path.exists():
                 after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
             r0 = m0_model.predict(full_img_path, imgsz=640, conf=conf_thr, verbose=False)[0]
             ra = ma_model.predict(full_img_path, imgsz=after_imgsz, conf=conf_thr, verbose=False)[0]
@@ -536,9 +539,9 @@ elif active_step == STEPS[3]:
                     width="stretch",
                 )
 
-            # Per-class count comparison on this image
-            cnt0 = Counter(CLASSES[int(c)] for c in r0.boxes.cls.cpu().numpy()) if len(r0.boxes) else Counter()
-            cnta = Counter(CLASSES[int(c)] for c in ra.boxes.cls.cpu().numpy()) if len(ra.boxes) else Counter()
+            # Per-class count comparison on this image (reading dynamic model.names to support both 6-class & 10-class)
+            cnt0 = Counter(r0.names[int(c)] for c in r0.boxes.cls.cpu().numpy()) if len(r0.boxes) else Counter()
+            cnta = Counter(ra.names[int(c)] for c in ra.boxes.cls.cpu().numpy()) if len(ra.boxes) else Counter()
             gt_cnt = Counter(CLASSES[b["cid"]] for b in rec_info.get("boxes", []))
             union_cls = sorted(set(cnt0.keys()) | set(cnta.keys()) | set(gt_cnt.keys()))
             if union_cls:
@@ -568,7 +571,9 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_Current" in chosen_after_name and evo_st_path.exists():
+            if "Champion_6Class_Core" in chosen_after_name:
+                after_imgsz = 960
+            elif "Champion_Current" in chosen_after_name and evo_st_path.exists():
                 after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
             r0 = m0_model.predict(im_bgr, imgsz=640, conf=conf_thr, verbose=False)[0]
             ra = ma_model.predict(im_bgr, imgsz=after_imgsz, conf=conf_thr, verbose=False)[0]
@@ -638,6 +643,22 @@ else:
                         alt="Biểu đồ đường thể hiện xu hướng tăng mAP@50 trên miền khó, lớp hiếm train/bike và vật thể nhỏ qua từng ngày",
                         width="stretch",
                     )
+            core6_csv = REPORTS_DIR / "core6_vs_full10_comparison.csv"
+            core6_png = REPORTS_DIR / "core6_vs_full10_chart.png"
+            if core6_csv.exists():
+                with st.container(border=True):
+                    st.subheader("Thực nghiệm Tinh gọn 6 Lớp Chủ Lực (Chiếm 98,92% Giao thông): 67.28% Hard / 72.63% Normal mAP@50", anchor=False)
+                    st.dataframe(
+                        load_ablation_csv(str(core6_csv)),
+                        hide_index=True,
+                        alt="Bảng đối chiếu bước nhảy vọt hiệu năng khi loại bỏ 4 lớp hiếm dưới 0.5% dữ liệu",
+                    )
+                    if core6_png.exists():
+                        st.image(
+                            str(core6_png),
+                            alt="Biểu đồ so sánh mAP@50 giữa cấu hình 10 lớp đầy đủ và cấu hình 6 lớp chủ lực",
+                            width="stretch",
+                        )
         else:
             st.info("Đang chạy chu kỳ tiến hóa Ngày 1 & Ngày 2 trên GPU RTX 2070...", title="Đang huấn luyện tiến hóa", icon=":material/autorenew:")
 

@@ -70,6 +70,21 @@ Toàn bộ mô hình đều khóa cùng kiến trúc **`YOLO26s`** (`~9.5M` tham
   <img src="artifacts_m35/reports/stability_vs_plasticity.png" width="49%" alt="Biểu đồ cân bằng Độ dẻo và Độ bền">
 </p>
 
+### 3. Tối Ưu Hóa Danh Mục Thực Chiến ADAS: Mô Hình `6-Class Core` (Phủ `98,92%` Lưu Lượng Giao Thông)
+
+Trong `194.744` vật thể gốc, 4 lớp cực hiếm (`train 0,02%`, `motor 0,22%`, `rider 0,34%`, `bike 0,50%`) chỉ chiếm **`1,08%`** dữ liệu nhưng kéo giữ tới **`40%`** trọng số trung bình `mAP` và gây nhiễu gradient đầu phân loại. Khi lọc tinh gọn về **6 lớp chủ lực** (`person`, `car`, `truck`, `bus`, `traffic light`, `traffic sign` — chiếm **`98,92%`** dữ liệu) và huấn luyện `Model Soup (960px)`, không chỉ điểm tổng thể bứt phá vượt ngưỡng `72%`, mà **cả 6 lớp giữ lại đều tăng thêm `+0,33%` đến `+1,41%` AP@50**:
+
+| Cấu hình Mô hình (`Đo trên 1k Hard / 1k Normal`) | Số lớp | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | Test-Normal `mAP@50-95` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline` (10-Class Gốc · `640px`)** | `10` | `43.64%` | `24.05%` | `44.39%` | `25.32%` | `49.40%` | `29.78%` |
+| **`Champion Vòng 11` (10-Class Đầy đủ · `960px`)** | `10` | `55.60%` | `31.21%` | `54.50%` | `33.48%` | `60.13%` | `37.16%` |
+| **`M0_Baseline` (6-Class Core · `640px`)** | `6` | `57.08%` | `32.03%` | `57.40%` | `33.10%` | `65.03%` | `40.32%` |
+| **`Champion_6class_core` (`ModelSoup · 960px`)** 🏆 | **`6`** | **`67.28%`** | **`38.87%`** | **`67.71%`** | **`44.10%`** | **`72.63%`** | **`46.54%`** |
+
+<p align="center">
+  <img src="artifacts_m35/reports/core6_vs_full10_chart.png" width="96%" alt="Biểu đồ so sánh bước nhảy vọt hiệu năng 6-Class Core vs 10-Class">
+</p>
+
 ---
 
 ## ⚡ Hướng Dẫn Cài Đặt & Khởi Chạy Nhanh

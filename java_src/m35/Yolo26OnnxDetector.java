@@ -34,6 +34,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         "train", "motor", "bike", "traffic light", "traffic sign"
     };
 
+    public static final String[] CLASSES_CORE6 = {
+        "person", "car", "truck", "bus", "traffic light", "traffic sign"
+    };
+
     private static final Color[] PALETTE = {
         new Color(239, 68, 68),    // 0: person (Red)
         new Color(249, 115, 22),   // 1: rider (Orange)
@@ -134,13 +138,14 @@ public class Yolo26OnnxDetector implements AutoCloseable {
             Object rawVal = result.get(0).getValue();
             float[][][] out = (float[][][]) rawVal;
 
-            // Hỗ trợ cả 2 định dạng đầu ra: [1, 14, 8400] (anchor-free raw) và [1, 300, 6] (end2end post-processed)
-            if (out[0].length == 4 + CLASSES.length) {
+            // Tự động nhận diện sơ đồ 10 lớp ([1, 14, N]) hoặc 6 lớp cốt lõi ([1, 10, N]) cũng như [1, 300, 6]
+            String[] activeClasses = (out[0].length == 4 + CLASSES_CORE6.length) ? CLASSES_CORE6 : CLASSES;
+            if (out[0].length == 4 + activeClasses.length) {
                 int numAnchors = out[0][0].length;
                 for (int a = 0; a < numAnchors; a++) {
                     int bestCls = -1;
                     float bestScore = confThresh;
-                    for (int c = 0; c < CLASSES.length; c++) {
+                    for (int c = 0; c < activeClasses.length; c++) {
                         float sc = out[0][4 + c][a];
                         if (sc >= bestScore) {
                             bestScore = sc;
@@ -158,7 +163,7 @@ public class Yolo26OnnxDetector implements AutoCloseable {
                         float x2 = clamp(((cx + bw / 2f) - padX) / scale, 0f, origW);
                         float y2 = clamp(((cy + bh / 2f) - padY) / scale, 0f, origH);
                         if (x2 - x1 >= 2f && y2 - y1 >= 2f) {
-                            rawDetections.add(new Detection(bestCls, CLASSES[bestCls], bestScore, x1, y1, x2, y2));
+                            rawDetections.add(new Detection(bestCls, activeClasses[bestCls], bestScore, x1, y1, x2, y2));
                         }
                     }
                 }

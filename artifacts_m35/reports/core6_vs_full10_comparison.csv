@@ -1,0 +1,6 @@
+Model,Num_Classes,Hard_mAP50,Hard_mAP50_95,Normal_mAP50,Normal_mAP50_95
+M0_Baseline (10-Class · 640px),10,0.4364,0.2405,0.494,0.2978
+Day11_Champion (10-Class · 960px),10,0.556,0.3121,0.6013,0.3716
+M0_Baseline (6-Class Core · 640px),6,0.5708,0.3203,0.6503,0.4032
+Champion_6Class_ZeroShot (6-Class · 960px),6,0.6704,0.387,0.7218,0.4621
+Champion_6Class_Core_Optimized (ModelSoup_6Class_960 · 960px),6,0.6728,0.3887,0.7263,0.4654

@@ -1,0 +1,190 @@
+{
+  "experiment": "Option 1 — 6-Class Core Taxonomy Optimization (Dropping 4 Ultra-Rare <0.5% Classes)",
+  "kept_classes_6": [
+    "person",
+    "car",
+    "truck",
+    "bus",
+    "traffic light",
+    "traffic sign"
+  ],
+  "dropped_rare_classes_4": [
+    "train (0.02%)",
+    "motor (0.22%)",
+    "rider (0.34%)",
+    "bike (0.50%)"
+  ],
+  "data_coverage_kept_pct": 98.92,
+  "selected_winner_variant": "ModelSoup_6Class_960",
+  "val_fitness_comparison": {
+    "surgical_seed": 0.40817,
+    "finetuned": 0.40888,
+    "model_soup": 0.41027
+  },
+  "10_class_reference": {
+    "M0_Baseline": {
+      "test_hard_mAP50": 0.4364,
+      "test_hard_mAP50_95": 0.2405,
+      "test_normal_mAP50": 0.494,
+      "test_normal_mAP50_95": 0.2978
+    },
+    "Champion_Day11": {
+      "test_hard_mAP50": 0.556,
+      "test_hard_mAP50_95": 0.3121,
+      "test_normal_mAP50": 0.6013,
+      "test_normal_mAP50_95": 0.3716
+    }
+  },
+  "6_class_core": {
+    "M0_Baseline_6Class": {
+      "test_hard": {
+        "mAP50": 0.5708,
+        "mAP50_95": 0.3203,
+        "Precision": 0.6759,
+        "Recall": 0.5276,
+        "AP_small_50": 0.331,
+        "Night_mAP50": 0.574,
+        "per_class_AP50": {
+          "person": 0.559,
+          "car": 0.7264,
+          "truck": 0.458,
+          "bus": 0.5454,
+          "traffic light": 0.5463,
+          "traffic sign": 0.5899
+        },
+        "per_class_AP50_95": {
+          "person": 0.271,
+          "car": 0.4339,
+          "truck": 0.3145,
+          "bus": 0.4212,
+          "traffic light": 0.1871,
+          "traffic sign": 0.2941
+        }
+      },
+      "test_normal": {
+        "mAP50": 0.6503,
+        "mAP50_95": 0.4032,
+        "Precision": 0.723,
+        "Recall": 0.5895,
+        "AP_small_50": 0.3413,
+        "Night_mAP50": 0.0,
+        "per_class_AP50": {
+          "person": 0.6545,
+          "car": 0.8198,
+          "truck": 0.629,
+          "bus": 0.5908,
+          "traffic light": 0.6093,
+          "traffic sign": 0.5986
+        },
+        "per_class_AP50_95": {
+          "person": 0.3598,
+          "car": 0.5581,
+          "truck": 0.4472,
+          "bus": 0.4529,
+          "traffic light": 0.2674,
+          "traffic sign": 0.3335
+        }
+      }
+    },
+    "Champion_6Class_ZeroShot": {
+      "test_hard": {
+        "mAP50": 0.6704,
+        "mAP50_95": 0.387,
+        "Precision": 0.7096,
+        "Recall": 0.6216,
+        "AP_small_50": 0.4365,
+        "Night_mAP50": 0.6666,
+        "per_class_AP50": {
+          "person": 0.6802,
+          "car": 0.7895,
+          "truck": 0.5539,
+          "bus": 0.6418,
+          "traffic light": 0.6642,
+          "traffic sign": 0.6931
+        },
+        "per_class_AP50_95": {
+          "person": 0.3508,
+          "car": 0.4807,
+          "truck": 0.3858,
+          "bus": 0.499,
+          "traffic light": 0.2424,
+          "traffic sign": 0.3636
+        }
+      },
+      "test_normal": {
+        "mAP50": 0.7218,
+        "mAP50_95": 0.4621,
+        "Precision": 0.7565,
+        "Recall": 0.6481,
+        "AP_small_50": 0.4627,
+        "Night_mAP50": 0.0,
+        "per_class_AP50": {
+          "person": 0.7317,
+          "car": 0.8723,
+          "truck": 0.6806,
+          "bus": 0.6366,
+          "traffic light": 0.716,
+          "traffic sign": 0.6935
+        },
+        "per_class_AP50_95": {
+          "person": 0.4302,
+          "car": 0.6063,
+          "truck": 0.499,
+          "bus": 0.5157,
+          "traffic light": 0.319,
+          "traffic sign": 0.4021
+        }
+      }
+    },
+    "Champion_6Class_Core": {
+      "test_hard": {
+        "mAP50": 0.6728,
+        "mAP50_95": 0.3887,
+        "Precision": 0.7081,
+        "Recall": 0.624,
+        "AP_small_50": 0.441,
+        "Night_mAP50": 0.6771,
+        "per_class_AP50": {
+          "person": 0.6796,
+          "car": 0.7914,
+          "truck": 0.5526,
+          "bus": 0.6465,
+          "traffic light": 0.6717,
+          "traffic sign": 0.695
+        },
+        "per_class_AP50_95": {
+          "person": 0.3498,
+          "car": 0.4823,
+          "truck": 0.3901,
+          "bus": 0.5024,
+          "traffic light": 0.2437,
+          "traffic sign": 0.3642
+        }
+      },
+      "test_normal": {
+        "mAP50": 0.7263,
+        "mAP50_95": 0.4654,
+        "Precision": 0.7541,
+        "Recall": 0.6529,
+        "AP_small_50": 0.4646,
+        "Night_mAP50": 0.0,
+        "per_class_AP50": {
+          "person": 0.7341,
+          "car": 0.8738,
+          "truck": 0.687,
+          "bus": 0.6454,
+          "traffic light": 0.723,
+          "traffic sign": 0.6947
+        },
+        "per_class_AP50_95": {
+          "person": 0.4301,
+          "car": 0.6071,
+          "truck": 0.509,
+          "bus": 0.5238,
+          "traffic light": 0.3183,
+          "traffic sign": 0.4039
+        }
+      }
+    }
+  }
+}

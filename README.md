@@ -77,6 +77,21 @@ To prove scientifically that performance gains come from **data selection & anti
   <img src="artifacts_m35/reports/stability_vs_plasticity.png" width="49%" alt="Plasticity vs Stability Scatter Plot">
 </p>
 
+### 3. Production Taxonomy Optimization: 6-Class Core ADAS Profile (`98.92%` Traffic Volume)
+
+In raw BDD100K (`194,744` audited objects), 4 ultra-rare tail classes (`train 0.02%`, `motor 0.22%`, `rider 0.34%`, `bike 0.50%`) represent only **`1.08%`** of road instances yet dictate **`40%`** of unweighted `mAP` and inject classification-head gradient noise. Surgically pruning to the **6 core ADAS classes** (`person`, `car`, `truck`, `bus`, `traffic light`, `traffic sign` — **`98.92%` coverage**) and fine-tuning with `Model Soup (960px)` yields a massive leap—boosting **every single kept class by `+0.33%` to `+1.41%` AP@50**:
+
+| Configuration (`Frozen 1k Hard / 1k Normal`) | Classes | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | Test-Normal `mAP@50-95` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline` (Full 10-Class · `640px`)** | `10` | `43.64%` | `24.05%` | `44.39%` | `25.32%` | `49.40%` | `29.78%` |
+| **`Day-11 Champion` (Full 10-Class · `960px`)** | `10` | `55.60%` | `31.21%` | `54.50%` | `33.48%` | `60.13%` | `37.16%` |
+| **`M0_Baseline` (6-Class Core · `640px`)** | `6` | `57.08%` | `32.03%` | `57.40%` | `33.10%` | `65.03%` | `40.32%` |
+| **`Champion_6class_core` (`ModelSoup · 960px`)** 🏆 | **`6`** | **`67.28%`** | **`38.87%`** | **`67.71%`** | **`44.10%`** | **`72.63%`** | **`46.54%`** |
+
+<p align="center">
+  <img src="artifacts_m35/reports/core6_vs_full10_chart.png" width="96%" alt="6-Class Core ADAS Profile vs 10-Class Full Benchmark Comparison">
+</p>
+
 <details>
 <summary><b>🔍 View Baseline M0 Failure Diagnosis & CVAT Missing-Label Noise Audit</b></summary>
 <br>
