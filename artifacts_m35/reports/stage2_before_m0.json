@@ -1,7 +1,7 @@
 {
   "M0_test_hard": {
     "tag": "M0_Before_TestHard",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M0_baseline_best.pt",
+    "weights": "checkpoints\\M0_baseline_best.pt",
     "mAP50": 0.4364,
     "mAP50_95": 0.2405,
     "Precision": 0.6696,
@@ -55,7 +55,7 @@
   },
   "M0_test_normal": {
     "tag": "M0_Before_TestNormal",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M0_baseline_best.pt",
+    "weights": "checkpoints\\M0_baseline_best.pt",
     "mAP50": 0.494,
     "mAP50_95": 0.2978,
     "Precision": 0.6965,

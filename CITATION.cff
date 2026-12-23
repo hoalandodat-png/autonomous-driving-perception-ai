@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Visual Traffic Perception System for Autonomous Driving: Continual Hard-Example Mining & End-to-End ONNX Deployment"
+message: "If you use this software, benchmark protocol, or pretrained models in your research or engineering work, please cite it using the metadata below."
+type: software
+authors:
+  - alias: "hoalandodat-png"
+    name: "Do Thanh Dat"
+repository-code: "https://github.com/hoalandodat-png/autonomous-driving-perception-ai"
+url: "https://github.com/hoalandodat-png/autonomous-driving-perception-ai"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-23"
+keywords:
+  - autonomous-driving
+  - computer-vision
+  - object-detection
+  - adas
+  - bdd100k
+  - hard-example-mining
+  - continual-learning
+  - data-centric-ai
+  - onnx-runtime
+  - java

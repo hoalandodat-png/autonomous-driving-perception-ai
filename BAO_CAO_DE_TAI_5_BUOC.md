@@ -6,7 +6,7 @@
 ## BƯỚC 1: Lọc Ảnh Sạch từ Tệp Dữ Liệu & Thiết Lập 5 Tập Zero-Leakage
 
 ### 1.1. Quy trình lọc và kiểm soát chất lượng tệp đầu vào
-Từ kho dữ liệu thô **80.000 ảnh có nhãn gốc của BDD100K** (`70.000 train` + `10.000 val`, độ phân giải chuẩn $1280 \times 720$), hệ thống thực hiện chuỗi lọc tự động qua [step1_prepare_bdd100k.py](file:///F:/ĐỀ%20TÀI/src/step1_prepare_bdd100k.py):
+Từ kho dữ liệu thô **80.000 ảnh có nhãn gốc của BDD100K** (`70.000 train` + `10.000 val`, độ phân giải chuẩn $1280 \times 720$), hệ thống thực hiện chuỗi lọc tự động qua [step1_prepare_bdd100k.py](src/step1_prepare_bdd100k.py):
 1. **Xác thực toàn vẹn tệp ảnh**: Giải mã kiểm tra header JPEG bằng `PIL.Image.verify()` và đo độ sáng/độ nét Laplacian để loại bỏ hoàn toàn các tệp ảnh lỗi hoặc hỏng byte.
 2. **Làm sạch nhãn suy biến**: Cắt chuẩn tọa độ hộp giới hạn về khung $[0, 1280] \times [0, 720]$ và lọc bỏ các nhãn hộp suy biến có chiều rộng hoặc chiều cao $< 2\text{ pixel}$.
 3. **Khử trùng lặp theo hành trình (`ride_prefix`)**: Phân tách nhóm theo tiền tố định danh chuyến xe (`file_name.split('-')[0]`) để đảm bảo không có hai khung hình cùng chuyến xe bị lọt đồng thời vào tập huấn luyện gốc và kho săn ca khó.
@@ -53,7 +53,7 @@ Từ 3 điểm yếu ở Bước 2, đề tài triển khai **chuỗi 3 giải p
 
 ## BƯỚC 4: Demo Trực Quan So Sánh Trước & Sau (`app_demo.py`)
 
-Ứng dụng trình diễn Web đã được thiết kế thành **5 phân hệ tương tác tuần tự** ngay trong [app_demo.py](file:///F:/ĐỀ%20TÀI/app_demo.py) (khởi chạy 1 chạm bằng `.\run_demo.bat` hoặc nút `▶️ Run` trên góc phải IDE):
+Ứng dụng trình diễn Web đã được thiết kế thành **5 phân hệ tương tác tuần tự** ngay trong [app_demo.py](app_demo.py) (khởi chạy 1 chạm bằng `.\run_demo.bat` hoặc nút `▶️ Run` trên góc phải IDE):
 * Đặt song song hai khung hình **TRƯỚC (`M0 Baseline`)** và **SAU (`M3 / M2`)** trên cùng bức ảnh.
 * Cho phép lọc riêng từng nhóm điểm yếu (*Ban đêm, Thời tiết xấu, VRU/Class hiếm, Vật thể nhỏ*) và đếm chênh lệch từng lớp vật thể ngay bên dưới ảnh.
 * Hỗ trợ kéo-thả ảnh mới bất kỳ từ máy tính lên để kiểm thử trực tiếp trên GPU RTX 2070.

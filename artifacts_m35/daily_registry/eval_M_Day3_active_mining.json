@@ -1,7 +1,7 @@
 {
   "test_hard": {
     "tag": "M_Day3_active_mining_TestHard",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day3_active_mining_best.pt",
+    "weights": "checkpoints\\M_Day3_active_mining_best.pt",
     "mAP50": 0.5315,
     "mAP50_95": 0.2958,
     "Precision": 0.6872,
@@ -55,7 +55,7 @@
   },
   "test_normal": {
     "tag": "M_Day3_active_mining_TestNormal",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day3_active_mining_best.pt",
+    "weights": "checkpoints\\M_Day3_active_mining_best.pt",
     "mAP50": 0.5772,
     "mAP50_95": 0.3516,
     "Precision": 0.7506,

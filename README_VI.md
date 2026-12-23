@@ -1,0 +1,120 @@
+<div align="center">
+
+# 🚘 Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành
+### *Visual Traffic Perception System for Autonomous Driving*
+
+[**🇬🇧 English**](README.md) · [**🇻🇳 Tiếng Việt**](README_VI.md) · [**📊 Bảng Thực Nghiệm**](#-kết-quả-thực-nghiệm-định-lượng) · [**⚡ Khởi Chạy Nhanh**](#-hướng-dẫn-cài-đặt--khởi-chạy-nhanh) · [**📦 Tải Trọng Số Release**](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/releases)
+
+[![CI](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Java 21-26](https://img.shields.io/badge/Java-21%E2%80%9326%20ONNX-ED8B00?logo=openjdk&logoColor=white)](java_src/m35/Yolo26OnnxDetector.java)
+[![Architecture](https://img.shields.io/badge/Model-YOLO26s%20NMS--Free-00B4D8)](XEM_NOI_DUNG_MODEL_PT.md)
+[![Dataset](https://img.shields.io/badge/Dataset-BDD100K%20Zero--Leakage-10B981)](data/splits/zero_leakage_audit.json)
+
+<br>
+
+<img src="assets/hero_before_vs_after.gif" width="100%" alt="Demo đối chiếu trực quan Trước (M0 Baseline) và Sau tối ưu (Continual Champion) trên cảnh mưa đêm, giao lộ đông đúc và ứng dụng Java ONNX Runtime">
+
+*Đối chiếu nhận diện thực tế trên tập kiểm thử đóng băng **BDD100K Test-Hard**: **Mô hình gốc `M0` (`43.64%` mAP@50)** vs. **Mô hình Vô địch Tiến hóa Liên tục (`53.15%` mAP@50, tăng `+9.51%`)** — cứu sống hiệu quả người đi xe đạp trong mưa đêm, người đi bộ bị che khuất và đèn tín hiệu ở xa chỉ trên **1 GPU 8 GB VRAM**.*
+
+</div>
+
+---
+
+## ✨ Điểm Nhấn Công Nghệ & Đóng Góp Cốt Lõi
+
+1. **Giao thức 5 Tập Zero-Leakage Kiểm toán SHA-256**: Khử trùng lặp `80.000` khung hình BDD100K theo mã hành trình `ride_prefix` để các khung hình cắt ra từ cùng một video xe chạy không bao giờ rò rỉ chéo giữa `Train-Base (3.5k)`, `Mining Pool (5.5k)`, `Val (1k)`, `Test-Normal (1k)` và `Test-Hard (1k)`.
+2. **Săn Ca Khó Kháng Nhiễu Nhãn (Noise-Aware Hard Mining & CVAT QC)**: Trọng số hóa lỗi bỏ sót nhóm dễ tổn thương VRU (`2.5×`) kết hợp chặn trần điểm FP giúp tránh bẫy thiếu nhãn gốc của BDD100K — phát hiện và khôi phục **137 vật thể thật bị bỏ quên gán nhãn** trong gói kiểm định Top-200 CVAT XML.
+3. **Triệt tiêu Hiện tượng Quên Thảm khốc (Zero Catastrophic Forgetting)**: Khóa bộ tối ưu `MuSGD` với `warmup_bias_lr=0.0`, `lr0=0.001`, `close_mosaic=8` kết hợp **30% Bộ đệm Phát lại Động (Experience Replay)**, giúp điểm cảnh ban ngày `Test-Normal mAP@50` tăng vọt thêm **`+8.32%`** song hành cùng miền khó.
+4. **Vòng Xoay Tiến Hóa Mô Hình Hằng Ngày (Champion vs. Challenger Data Flywheel)**: Tự động nâng cấp liên tục qua từng ngày (`Ngày 1: Bù lớp hiếm đuôi dài` $\rightarrow$ `Ngày 2: Đột phá phân giải 960px cho vật thể nhỏ` $\rightarrow$ `Ngày 3: Săn ca khó kết hợp Entropy bất định`) có cổng kiểm duyệt nghiêm ngặt trên tập `Val`.
+5. **Triển Khai Đa Ngôn Ngữ Không Cần NMS (Zero-NMS End-to-End ONNX)**: Tận dụng đầu ra kép one-to-one `[1, 300, 6]` của `YOLO26s` để chạy suy luận trực tiếp trên cả **Web App Streamlit 5 bước** lẫn **Phần mềm Desktop / CLI bằng Java thuần (`Swing + Microsoft ONNX Runtime`)** tự nhận diện đa độ phân giải `640px` / `960px`.
+
+---
+
+## 📊 Kết Quả Thực Nghiệm Định Lượng
+
+Toàn bộ mô hình đều khóa cùng kiến trúc **`YOLO26s`** (`~9.5M` tham số sau hợp nhất, `20.8 GFLOPs`) và đo độc lập trên cùng 2 tập kiểm thử đóng băng `Test-Hard (1.000 ảnh, 20.530 vật thể)` và `Test-Normal (1.000 ảnh, 10.372 vật thể)` trên GPU `NVIDIA GeForce RTX 2070 (8 GB VRAM)`.
+
+### 1. Bảng Tiến Hóa Mô Hình Liên Tục Qua Từng Ngày (`M0` $\rightarrow$ `Champion Ngày 3`)
+
+| Giai đoạn / Mô hình | Chiến lược Dữ liệu & Độ phân giải | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Vật thể nhỏ `AP_small@50` | Ban đêm `Night mAP@50` | Lớp hiếm `train` | Lớp `bike` | Lớp `rider` | Test-Normal `mAP@50` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline`** | `3.500` Train-Base gốc (`640px`) | `43.64%` | `24.05%` | `39.56%` | `25.32%` | `44.39%` | `0.00%` | `27.24%` | `32.20%` | `49.40%` |
+| **`M3_Bonus_Aug`** | Vòng 1 Hard + Replay + Synth (`640px`) | `45.12%` | `24.70%` | `42.53%` | `25.39%` | `46.20%` | `0.00%` | `32.18%` | `32.99%` | `50.74%` |
+| **`M_Day1_rare_tail`** | Đãi lớp hiếm từ 61k ảnh dư (`640px`) | `46.23%` | `25.29%` | `45.30%` | `25.07%` | `47.45%` | `1.76%` | `32.94%` | `33.79%` | `53.62%` |
+| **`M_Day2_hires_960`** | Nâng chuẩn phân giải vật thể nhỏ (`960px`) | `51.19%` | `28.15%` | **`49.97%`** | `31.74%` | `49.30%` | `5.61%` | **`38.71%`** | `39.83%` | `56.45%` |
+| **`M_Day3_active_mining`** 🏆 | Active Mining Độ khó + Entropy (`960px`) | **`53.15%`** | **`29.58%`** | `47.47%` | **`32.08%`** | **`52.34%`** | **`21.00%`** | `38.37%` | **`40.58%`** | **`57.72%`** |
+| **Mức Tăng Ròng so với `M0`** | *Giữ nguyên kiến trúc `YOLO26s` (~9.5M)* | **`+9.51%`** | **`+5.53%`** | **`+7.91%`** | **`+6.76%`** | **`+7.95%`** | **`+21.00%`** | **`+11.13%`** | **`+8.38%`** | **`+8.32%`** |
+
+<p align="center">
+  <img src="artifacts_m35/daily_registry/daily_evolution_curve.png" width="96%" alt="Đường cong Tiến hóa Mô hình qua từng ngày">
+</p>
+
+### 2. Bảng Đối Chứng Khoa Học 6 Mô Hình Cố Định Độ Phân Giải (`640×640`)
+
+| Mô hình | Chiến lược Dữ liệu Fine-Tune | Test-Hard `mAP@50` | Test-Hard `mAP@50-95` | Test-Hard `Recall` | Test-Hard `Precision` | `Night mAP@50` | `VRU Recall` *(conf=0.25)* | Test-Normal `mAP@50` | Độ lệch `Normal` *(No-Forgetting)* |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline`** | *Gốc (`3.500` Train-Base)* | `43.64%` | `24.05%` | `39.56%` | `66.96%` | `44.39%` | `44.99%` | `49.40%` | `0.00%` |
+| **`M_rand`** *(Đối chứng 1)* | `1.200` Ngẫu nhiên *(tụt điểm cảnh khó!)* | `43.29%` | `23.87%` | `39.56%` | `67.49%` | `43.11%` | `43.56%` | `49.90%` | `+0.33%` |
+| **`M_rand_replay`** *(Đối chứng 2)* | `1.200` Ngẫu nhiên + `350` Replay | `44.55%` | `24.49%` | `40.60%` | `66.87%` | `44.04%` | `45.91%` | **`51.35%`** | `+1.12%` |
+| **`M1_Hard_Only`** | `1.200` Ca khó phân tầng đã lọc QC | `44.75%` | `24.45%` | `39.94%` | **`69.46%`** | `45.07%` | `46.43%` | `50.72%` | `+0.89%` |
+| **`M2_Hard_Replay`** | `1.200` Ca khó + `350` Replay | `44.59%` | `24.16%` | `39.14%` | `69.13%` | `43.61%` | **`47.47%`** | `50.85%` | `+0.86%` |
+| **`M3_Bonus_Aug`** ⭐ | `M2` + `240` Tổng hợp Mưa/Đêm VRU | **`45.12%`** | **`24.70%`** | **`42.53%`** | `67.26%` | **`46.20%`** | `46.14%` | `50.74%` | **`+1.16%`** |
+
+<p align="center">
+  <img src="artifacts_m35/reports/ablation_bar_chart.png" width="49%" alt="Biểu đồ cột Ablation">
+  <img src="artifacts_m35/reports/stability_vs_plasticity.png" width="49%" alt="Biểu đồ cân bằng Độ dẻo và Độ bền">
+</p>
+
+---
+
+## ⚡ Hướng Dẫn Cài Đặt & Khởi Chạy Nhanh
+
+> 💡 **Kiến trúc Kho Mã Nguồn Tinh Gọn (`Zero-Dataset Repo`)**: Ảnh dữ liệu thô BDD100K được tách hoàn toàn khỏi Git giúp tải dự án cực nhanh và chạy ngay với bất kỳ ảnh/video hành trình nào tải lên từ máy (hoặc gắn kho ảnh ngoài qua biến môi trường `M35_DATA_DIR`).
+
+### 1. Cài đặt môi trường Python
+```powershell
+git clone https://github.com/hoalandodat-png/autonomous-driving-perception-ai.git
+cd autonomous-driving-perception-ai
+
+# Cách 1: Dùng uv (Tự động cài Python 3.12 + PyTorch CUDA 12.4)
+uv sync
+
+# Cách 2: Dùng venv + pip tiêu chuẩn
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+```
+
+### 2. Chạy Giao diện Web Tương tác 5 Bước (`Streamlit`)
+```powershell
+.\run_demo.bat
+# Hoặc: streamlit run app_demo.py
+```
+
+### 3. Chạy Phần mềm Desktop / CLI bằng Java Thuần + ONNX Runtime (`Java 21–26`)
+```powershell
+# Mở cửa sổ giao diện Desktop so sánh trực tiếp M0 (640px) vs Champion (960px):
+.\run_java_demo.bat
+
+# Hoặc kiểm thử nhanh trên dòng lệnh Terminal:
+java "-Dfile.encoding=UTF-8" "-Dsun.stdout.encoding=UTF-8" "-Dsun.stderr.encoding=UTF-8" --enable-native-access=ALL-UNNAMED -cp "out_java;lib\*" m35.M35TrafficVisionApp --cli
+```
+
+### 4. Chạy Vòng Xoay Tiến Hóa Mô Hình Hằng Ngày
+```powershell
+.\run_daily_evolve.bat
+```
+
+---
+
+## 📚 Tài Liệu Kỹ Thuật Chi Tiết Bằng Tiếng Việt Trong Kho
+- [BAO_CAO_DE_TAI_5_BUOC.md](BAO_CAO_DE_TAI_5_BUOC.md) — Báo cáo tổng kết toàn diện phương pháp luận & thực nghiệm theo mạch 5 bước.
+- [GIAI_THICH_CHI_TIET_MA_NGUON.md](GIAI_THICH_CHI_TIET_MA_NGUON.md) — Giải thích chi tiết kiến trúc và từng mô-đun mã nguồn Python & Java.
+- [XEM_NOI_DUNG_MODEL_PT.md](XEM_NOI_DUNG_MODEL_PT.md) — Giải mã cấu trúc 24 tầng mạng `YOLO26s` và đầu ra kép không cần NMS.
+- [plan-v3.md](plan-v3.md) — Đặc tả thiết kế kỹ thuật chuẩn hóa cho Pipeline thực nghiệm.
+
+---
+
+## 📄 Giấy Phép & Trích Dẫn
+Phát hành theo giấy phép mã nguồn mở [MIT License](LICENSE). Xem thông tin trích dẫn học thuật tại [CITATION.cff](CITATION.cff) (hoặc nút **"Cite this repository"** ở thanh bên phải GitHub).

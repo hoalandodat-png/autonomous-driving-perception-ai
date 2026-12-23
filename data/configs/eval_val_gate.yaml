@@ -1,6 +1,6 @@
-train: F:/ĐỀ TÀI/data/splits/train_base.txt
-val: F:/ĐỀ TÀI/data/splits/val.txt
-test: F:/ĐỀ TÀI/data/splits/val.txt
+train: data/splits/train_base.txt
+val: data/splits/val.txt
+test: data/splits/val.txt
 
 nc: 10
 names:

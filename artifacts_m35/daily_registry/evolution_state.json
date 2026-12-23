@@ -1,7 +1,7 @@
 {
   "current_day": 3,
   "champion_tag": "M_Day3_active_mining",
-  "champion_weights": "F:\\ĐỀ TÀI\\checkpoints\\Champion_current.pt",
+  "champion_weights": "checkpoints\\Champion_current.pt",
   "champion_imgsz": 960,
   "champion_val_fitness": 0.30387,
   "champion_val_mAP50": 0.5043,

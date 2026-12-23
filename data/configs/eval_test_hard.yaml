@@ -1,7 +1,7 @@
 # Auto-generated M35 Dataset Config (eval_test_hard.yaml)
-train: F:/ĐỀ TÀI/data/splits/train_base.txt
-val: F:/ĐỀ TÀI/data/splits/test_hard.txt
-test: F:/ĐỀ TÀI/data/splits/test_hard.txt
+train: data/splits/train_base.txt
+val: data/splits/test_hard.txt
+test: data/splits/test_hard.txt
 
 nc: 10
 names:

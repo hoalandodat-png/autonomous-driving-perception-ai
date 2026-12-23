@@ -1,7 +1,7 @@
 task: detect
 mode: train
-model: F:\ĐỀ TÀI\checkpoints\M0_baseline_best.pt
-data: F:\ĐỀ TÀI\data\configs\ft_m3_bonus_aug.yaml
+model: checkpoints\M0_baseline_best.pt
+data: data\configs\ft_m3_bonus_aug.yaml
 epochs: 15
 time: null
 patience: 8
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: ""
 workers: 2
-project: F:\ĐỀ TÀI\runs_m35
+project: runs_m35
 name: M3_bonus_aug
 exist_ok: true
 pretrained: true
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: tracktrack.yaml
-save_dir: F:\ĐỀ TÀI\runs_m35\M3_bonus_aug
+save_dir: runs_m35\M3_bonus_aug

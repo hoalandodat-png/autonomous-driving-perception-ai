@@ -7,7 +7,7 @@ Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý ngh�
 ## 1. Sơ Đồ Kết Nối Giữa Các Tệp Mã Nguồn
 
 ```text
-F:\ĐỀ TÀI\
+
 │
 ├── src/config.py                           <-- Trung tâm hằng số, đường dẫn, 10 class & siêu tham số
 │

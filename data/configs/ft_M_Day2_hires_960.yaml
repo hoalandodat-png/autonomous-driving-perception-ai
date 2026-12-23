@@ -1,6 +1,6 @@
-train: F:/ĐỀ TÀI/data/splits/ft_M_Day2_hires_960.txt
-val: F:/ĐỀ TÀI/data/splits/val.txt
-test: F:/ĐỀ TÀI/data/splits/test_hard.txt
+train: data/splits/ft_M_Day2_hires_960.txt
+val: data/splits/val.txt
+test: data/splits/test_hard.txt
 
 nc: 10
 names:

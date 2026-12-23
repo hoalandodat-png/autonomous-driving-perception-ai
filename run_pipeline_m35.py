@@ -3,7 +3,7 @@ TRÌNH ĐIỀU PHỐI TỔNG THỂ 5 GIAI ĐOẠN (MASTER PIPELINE ORCHESTRATOR)
 Vai trò:
 - Chạy tuần tự từ Giai đoạn 1 đến Giai đoạn 5 chỉ với một lệnh duy nhất.
 - Tự động bật chế độ mã hóa UTF-8 (PYTHONUTF8=1) trên Windows để xử lý an toàn
-  đường dẫn thư mục có dấu tiếng Việt (ví dụ: F:\\ĐỀ TÀI).
+  đường dẫn thư mục có dấu tiếng Việt.
 - Vì từng giai đoạn con đều có cơ chế kiểm tra checkpoint đã tồn tại, trình điều
   phối này hoàn toàn an toàn khi chạy lại (tự động bỏ qua bước đã hoàn thành).
 """

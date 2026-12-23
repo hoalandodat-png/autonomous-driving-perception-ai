@@ -1,7 +1,7 @@
 # M35 Stage 4 Fine-Tuning Config: ft_m3_bonus_aug
-train: F:/ĐỀ TÀI/data/splits/ft_m3_bonus_aug.txt
-val: F:/ĐỀ TÀI/data/splits/val.txt
-test: F:/ĐỀ TÀI/data/splits/test_hard.txt
+train: data/splits/ft_m3_bonus_aug.txt
+val: data/splits/val.txt
+test: data/splits/test_hard.txt
 
 nc: 10
 names:

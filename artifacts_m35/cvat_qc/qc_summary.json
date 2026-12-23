@@ -5,5 +5,5 @@
   "repaired_missing_gt_frames": 11,
   "repaired_missing_gt_boxes": 11,
   "clean_candidates_remaining": 5500,
-  "cvat_xml_path": "F:\\ĐỀ TÀI\\artifacts_m35\\cvat_qc\\cvat_top200_qc_annotations.xml"
+  "cvat_xml_path": "artifacts_m35\\cvat_qc\\cvat_top200_qc_annotations.xml"
 }

@@ -1,5 +1,5 @@
 {
-  "onnx_file": "F:\\ĐỀ TÀI\\checkpoints\\M3_bonus_aug_best.onnx",
+  "onnx_file": "checkpoints\\M3_bonus_aug_best.onnx",
   "onnx_size_mb": 36.4,
   "pytorch_fp16_gpu_ms_per_img": 35.0,
   "pytorch_fp16_gpu_fps": 28.6,

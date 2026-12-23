@@ -349,6 +349,8 @@ def run_evolution_day(mode: str) -> None:
     rng = random.Random(SEED + next_day * 101)
 
     champ_pt = Path(state["champion_weights"])
+    if not champ_pt.is_absolute():
+        champ_pt = ROOT_DIR / champ_pt
     champ_imgsz = int(state["champion_imgsz"])
     used_files = set(state["used_train_files"])
     used_prefixes = set(state["used_ride_prefixes"])
@@ -530,7 +532,7 @@ def run_evolution_day(mode: str) -> None:
             exp_p.replace(champ_onnx_dest)
 
         state["champion_tag"] = day_tag
-        state["champion_weights"] = str(champ_dest)
+        state["champion_weights"] = "checkpoints/Champion_current.pt"
         state["champion_imgsz"] = target_imgsz
         state["champion_val_fitness"] = chal_val_fit
         state["champion_val_mAP50"] = chal_val_map50

@@ -5,7 +5,7 @@
 ---
 
 ## 📦 File: `yolo26s.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\yolo26s.pt`
+- **Đường dẫn**: `yolo26s.pt`
 - **Dung lượng**: `19.48 MB`
 - **Ngày lưu**: `2026-01-05T19:02:41.086829`
 - **Tổng số tham số (Parameters)**: `10,009,784` (`torch.float16`)
@@ -15,7 +15,7 @@
 ---
 
 ## 📦 File: `M0_baseline_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M0_baseline_best.pt`
+- **Đường dẫn**: `checkpoints\M0_baseline_best.pt`
 - **Dung lượng**: `19.40 MB`
 - **Ngày lưu**: `2026-12-04T08:35:35.973928+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)
@@ -25,7 +25,7 @@
 ---
 
 ## 📦 File: `M1_hard_only_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M1_hard_only_best.pt`
+- **Đường dẫn**: `checkpoints\M1_hard_only_best.pt`
 - **Dung lượng**: `19.39 MB`
 - **Ngày lưu**: `2026-12-04T11:16:36.107845+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)
@@ -35,7 +35,7 @@
 ---
 
 ## 📦 File: `M2_hard_replay_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M2_hard_replay_best.pt`
+- **Đường dẫn**: `checkpoints\M2_hard_replay_best.pt`
 - **Dung lượng**: `19.39 MB`
 - **Ngày lưu**: `2026-12-04T11:24:28.324042+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)
@@ -45,7 +45,7 @@
 ---
 
 ## 📦 File: `M3_bonus_aug_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M3_bonus_aug_best.pt`
+- **Đường dẫn**: `checkpoints\M3_bonus_aug_best.pt`
 - **Dung lượng**: `19.39 MB`
 - **Ngày lưu**: `2026-12-04T14:08:23.974871+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)
@@ -55,7 +55,7 @@
 ---
 
 ## 📦 File: `M_rand_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M_rand_best.pt`
+- **Đường dẫn**: `checkpoints\M_rand_best.pt`
 - **Dung lượng**: `19.39 MB`
 - **Ngày lưu**: `2026-12-04T10:55:37.754263+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)
@@ -65,7 +65,7 @@
 ---
 
 ## 📦 File: `M_rand_replay_best.pt`
-- **Đường dẫn**: `F:\ĐỀ TÀI\checkpoints\M_rand_replay_best.pt`
+- **Đường dẫn**: `checkpoints\M_rand_replay_best.pt`
 - **Dung lượng**: `19.39 MB`
 - **Ngày lưu**: `2026-12-04T11:08:38.545258+07:00`
 - **Tổng số tham số (Parameters)**: `9,955,604` (`torch.float16`)

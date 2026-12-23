@@ -1,7 +1,7 @@
 {
   "test_hard": {
     "tag": "M_Day2_hires_960_TestHard",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day2_hires_960_best.pt",
+    "weights": "checkpoints\\M_Day2_hires_960_best.pt",
     "mAP50": 0.5119,
     "mAP50_95": 0.2815,
     "Precision": 0.6035,
@@ -55,7 +55,7 @@
   },
   "test_normal": {
     "tag": "M_Day2_hires_960_TestNormal",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day2_hires_960_best.pt",
+    "weights": "checkpoints\\M_Day2_hires_960_best.pt",
     "mAP50": 0.5645,
     "mAP50_95": 0.346,
     "Precision": 0.5897,

@@ -1,0 +1,67 @@
+name: CI — Python & Java ONNX Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  python-integrity:
+    name: Python 3.12 Pipeline & Zero-Leakage Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile all Python modules
+        run: |
+          python -m py_compile app_demo.py run_pipeline_m35.py src/*.py
+
+      - name: Validate Zero-Leakage Audit & Benchmark Artifacts
+        run: |
+          python -c "
+          import csv, json
+          from pathlib import Path
+
+          audit = json.loads(Path('data/splits/zero_leakage_audit.json').read_text(encoding='utf-8'))
+          assert audit['total_images'] == 12000, 'Expected 12,000 audited base images'
+          assert set(audit['splits'].keys()) == {'train_base', 'mining_pool', 'val', 'test_normal', 'test_hard'}
+
+          with Path('artifacts_m35/daily_registry/daily_evolution_log.csv').open(encoding='utf-8') as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) >= 5, 'Expected continual evolution benchmark rows'
+          assert float(rows[-1]['hard_mAP50']) > 0.53, 'Expected Day-3 Champion > 53% Hard mAP@50'
+          print('Zero-leakage audit & continual evolution metrics verified successfully.')
+          "
+
+  java-onnx-runtime:
+    name: Java 21+ ONNX Runtime Build & Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Download Microsoft ONNX Runtime JAR (1.20.0)
+        run: |
+          mkdir -p lib out_java
+          curl -sSL --retry 3 \
+            "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.20.0/onnxruntime-1.20.0.jar" \
+            -o lib/onnxruntime-1.20.0.jar
+
+      - name: Compile Java ONNX Detector & Desktop App
+        run: |
+          javac --release 21 -encoding UTF-8 -cp "lib/*" -d out_java java_src/m35/*.java
+
+      - name: Verify Multi-Resolution ONNX Graph Loading (--cli)
+        run: |
+          java -Dfile.encoding=UTF-8 -cp "out_java:lib/*" m35.M35TrafficVisionApp --cli

@@ -1,7 +1,7 @@
 task: detect
 mode: train
-model: F:\ĐỀ TÀI\checkpoints\Champion_current.pt
-data: F:\ĐỀ TÀI\data\configs\ft_M_Day1_rare_tail.yaml
+model: checkpoints\Champion_current.pt
+data: data\configs\ft_M_Day1_rare_tail.yaml
 epochs: 14
 time: null
 patience: 6
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: ""
 workers: 2
-project: F:\ĐỀ TÀI\runs_m35
+project: runs_m35
 name: M_Day1_rare_tail
 exist_ok: true
 pretrained: true
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: tracktrack.yaml
-save_dir: F:\ĐỀ TÀI\runs_m35\M_Day1_rare_tail
+save_dir: runs_m35\M_Day1_rare_tail

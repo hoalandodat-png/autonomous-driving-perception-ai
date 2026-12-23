@@ -1,25 +1,24 @@
 # Báo cáo Nghiên cứu Đa nguồn & Thẩm định Kế hoạch Đề tài M35: Hard Example Fine-Tuning
 
-![Sơ đồ Pipeline M35 gốc do người dùng cung cấp](C:/Users/Synful Orchild/.gemini/antigravity/brain/4798d4bd-d1d4-4ab3-b95a-d860c7a1e105/.user_uploaded/media_1796323844523_7919c25d.jpg)
 
 > [!CAUTION]
-> **KẾT LUẬN NHANH VỀ FILE `plan-v2.md` TRONG THƯ MỤC (`F:\ĐỀ TÀI\plan-v2.md`):** **CHƯA OK — ĐANG BỊ LỆCH ĐỀ HOÀN TOÀN (Mức độ khớp: ~15%).**
-> File [plan-v2.md](file:///F:/ĐỀ%20TÀI/plan-v2.md) hiện chỉ là bản tóm tắt lý thuyết nhập môn Machine Learning đại cương (dựa trên một tài liệu cơ bản của Mì AI), hoàn toàn **không có** bất kỳ thông số, kiến trúc, thuật toán hay kịch bản thực nghiệm nào của đề tài **M35: Hard Example Fine-Tuning trên BDD100K với YOLO26s**. Ngược lại, **sơ đồ kiến trúc trong ảnh đính kèm** lại rất xuất sắc (**8.5/10 điểm**), chỉ cần vá thêm **6 lỗ hổng kỹ thuật/thực nghiệm tinh vi** bên dưới để đạt chuẩn công bố khoa học hoặc khóa luận xuất sắc.
+> **KẾT LUẬN NHANH VỀ FILE `plan-v2.md` TRONG THƯ MỤC (`plan-v2.md`):** **CHƯA OK — ĐANG BỊ LỆCH ĐỀ HOÀN TOÀN (Mức độ khớp: ~15%).**
+> File [plan-v2.md](plan-v2.md) hiện chỉ là bản tóm tắt lý thuyết nhập môn Machine Learning đại cương (dựa trên một tài liệu cơ bản của Mì AI), hoàn toàn **không có** bất kỳ thông số, kiến trúc, thuật toán hay kịch bản thực nghiệm nào của đề tài **M35: Hard Example Fine-Tuning trên BDD100K với YOLO26s**. Ngược lại, **sơ đồ kiến trúc trong ảnh đính kèm** lại rất xuất sắc (**8.5/10 điểm**), chỉ cần vá thêm **6 lỗ hổng kỹ thuật/thực nghiệm tinh vi** bên dưới để đạt chuẩn công bố khoa học hoặc khóa luận xuất sắc.
 
 ---
 
 ## 1. Đánh giá Chi tiết File `plan-v2.md` Hiện tại trong Folder
 
-Qua kiểm tra toàn bộ 134 dòng của [plan-v2.md](file:///F:/ĐỀ%20TÀI/plan-v2.md#L1-L134), tài liệu này viết khá mạch lạc về mặt văn phong nhưng **không thể dùng làm kế hoạch triển khai cho đề tài M35** vì 2 lý do lớn: **(1) Thiếu 100% nội dung đặc thù của bài toán M35**, và **(2) Một số lý thuyết đại cương trong file bị sai lệch khi áp vào Deep Learning / YOLO26s hiện đại**.
+Qua kiểm tra toàn bộ 134 dòng của [plan-v2.md](plan-v2.md#L1-L134), tài liệu này viết khá mạch lạc về mặt văn phong nhưng **không thể dùng làm kế hoạch triển khai cho đề tài M35** vì 2 lý do lớn: **(1) Thiếu 100% nội dung đặc thù của bài toán M35**, và **(2) Một số lý thuyết đại cương trong file bị sai lệch khi áp vào Deep Learning / YOLO26s hiện đại**.
 
 | Hạng mục kiểm tra | Nội dung đang viết trong `plan-v2.md` | Yêu cầu thực tế của Đề tài M35 (theo sơ đồ & chuẩn CV) | Đánh giá |
 | :--- | :--- | :--- | :--- |
-| **Bài toán & Dữ liệu** | Chỉ nói chung chung chia 3 tập Train / Val / Test, nhắc mốc 60–20 ([dòng 11–29](file:///F:/ĐỀ%20TÀI/plan-v2.md#L11-L29)). | **BDD100K** (12.000 ảnh, 10 class giao thông), chia **5 tập tách biệt** (`Train-Base`, `Mining Pool`, `Val`, `Test-Normal`, `Test-Hard`) vì 20k Test gốc của BDD100K không công bố nhãn GT. | ❌ Thiếu hoàn toàn |
-| **Kiến trúc & Hàm Loss** | Chỉ nhắc khái niệm "loss function" và "gradient descent" trừu tượng ([dòng 48–57](file:///F:/ĐỀ%20TÀI/plan-v2.md#L48-L57)). | Khóa cố định **Ultralytics YOLO26s** (`9.5M params`, `~20.7–20.9B FLOPs`), bỏ DFL, **Native End-to-End NMS-free**, tích hợp **STAL** (vật thể nhỏ) + **ProgLoss**. | ❌ Thiếu hoàn toàn |
-| **Tối ưu hóa & Batch Size** | Khuyên chỉnh `Batch size` nhỏ để "tạo nhiễu thoát tối ưu cục bộ" ([dòng 37–46](file:///F:/ĐỀ%20TÀI/plan-v2.md#L37-L46)). | Theo *Google Research Deep Learning Tuning Playbook*, không dùng `batch size` làm tham số tối ưu độ chính xác mà chọn tối đa theo VRAM (Kaggle T4 16GB), sau đó tinh chỉnh `lr0` (`0.001`) với bộ tối ưu lai **MuSGD** + `cos_lr=True`. | ⚠️ Lạc hậu / Dễ gây hiểu nhầm |
-| **Chống Overfitting / Quên bài cũ** | Chỉ bàn về **L1 (Lasso)** đưa trọng số đặc trưng về 0 và **L2 (Ridge)** ([dòng 83–96](file:///F:/ĐỀ%20TÀI/plan-v2.md#L83-L96)). | L1 Lasso lọc biến là tư duy hồi quy tuyến tính trên dữ liệu bảng (tabular). Với M35, trọng tâm là **Experience Replay (~30% từ Train-Base)** chống **Catastrophic Forgetting**, kết hợp Weight Decay decoupled, Freeze backbone đầu, `close_mosaic` và Early Stopping. | ❌ Sai bối cảnh kỹ thuật |
+| **Bài toán & Dữ liệu** | Chỉ nói chung chung chia 3 tập Train / Val / Test, nhắc mốc 60–20 ([dòng 11–29](plan-v2.md#L11-L29)). | **BDD100K** (12.000 ảnh, 10 class giao thông), chia **5 tập tách biệt** (`Train-Base`, `Mining Pool`, `Val`, `Test-Normal`, `Test-Hard`) vì 20k Test gốc của BDD100K không công bố nhãn GT. | ❌ Thiếu hoàn toàn |
+| **Kiến trúc & Hàm Loss** | Chỉ nhắc khái niệm "loss function" và "gradient descent" trừu tượng ([dòng 48–57](plan-v2.md#L48-L57)). | Khóa cố định **Ultralytics YOLO26s** (`9.5M params`, `~20.7–20.9B FLOPs`), bỏ DFL, **Native End-to-End NMS-free**, tích hợp **STAL** (vật thể nhỏ) + **ProgLoss**. | ❌ Thiếu hoàn toàn |
+| **Tối ưu hóa & Batch Size** | Khuyên chỉnh `Batch size` nhỏ để "tạo nhiễu thoát tối ưu cục bộ" ([dòng 37–46](plan-v2.md#L37-L46)). | Theo *Google Research Deep Learning Tuning Playbook*, không dùng `batch size` làm tham số tối ưu độ chính xác mà chọn tối đa theo VRAM (Kaggle T4 16GB), sau đó tinh chỉnh `lr0` (`0.001`) với bộ tối ưu lai **MuSGD** + `cos_lr=True`. | ⚠️ Lạc hậu / Dễ gây hiểu nhầm |
+| **Chống Overfitting / Quên bài cũ** | Chỉ bàn về **L1 (Lasso)** đưa trọng số đặc trưng về 0 và **L2 (Ridge)** ([dòng 83–96](plan-v2.md#L83-L96)). | L1 Lasso lọc biến là tư duy hồi quy tuyến tính trên dữ liệu bảng (tabular). Với M35, trọng tâm là **Experience Replay (~30% từ Train-Base)** chống **Catastrophic Forgetting**, kết hợp Weight Decay decoupled, Freeze backbone đầu, `close_mosaic` và Early Stopping. | ❌ Sai bối cảnh kỹ thuật |
 | **Chiến lược Cốt lõi (Hard Mining + QC)** | Hoàn toàn không đề cập. | Chạy inference `M0` trên `Mining Pool (5.500 ảnh)`, chấm **Hardness Score** (`FN`, `FN_critical`, `High-conf FP`, `Low IoU`), lọc phân tầng Top 1.200 và **Quick QC trên CVAT** để khử nhiễu nhãn gốc BDD100K. | ❌ Thiếu 100% lõi đề tài |
-| **Thiết kế Thực nghiệm & Thước đo** | Bàn về Grid Search, Random Search và câu hỏi mở về AutoML ([dòng 100–134](file:///F:/ĐỀ%20TÀI/plan-v2.md#L100-L134)). | **Ablation Study** khóa kiến trúc (`M0` vs `M_rand` vs `M1` vs `M2` vs `M3`) đo trên `mAP@50`, `mAP@50-95`, `AP_small`, `Recall` tách riêng `Test-Hard` và `Test-Normal`. | ❌ Lệch mục tiêu nghiên cứu |
+| **Thiết kế Thực nghiệm & Thước đo** | Bàn về Grid Search, Random Search và câu hỏi mở về AutoML ([dòng 100–134](plan-v2.md#L100-L134)). | **Ablation Study** khóa kiến trúc (`M0` vs `M_rand` vs `M1` vs `M2` vs `M3`) đo trên `mAP@50`, `mAP@50-95`, `AP_small`, `Recall` tách riêng `Test-Hard` và `Test-Normal`. | ❌ Lệch mục tiêu nghiên cứu |
 
 ---
 
@@ -109,7 +108,7 @@ Mặc dù kiến trúc tổng thể của sơ đồ M35 rất sáng tạo, khi s
 
 ## 4. Đề xuất Kiến trúc Kế hoạch Chuẩn (`plan-v3.md`) Thay thế cho File Hiện tại
 
-Dưới đây là luồng thực nghiệm đã được hiệu chỉnh vá toàn bộ 6 lỗ hổng trên để sẵn sàng chuyển hóa thành tài liệu kế hoạch chi tiết mới cho thư mục `F:\ĐỀ TÀI`:
+Dưới đây là luồng thực nghiệm đã được hiệu chỉnh vá toàn bộ 6 lỗ hổng trên để sẵn sàng chuyển hóa thành tài liệu kế hoạch chi tiết mới cho thư mục `autonomous-driving-perception-ai/`:
 
 ```mermaid
 flowchart TD

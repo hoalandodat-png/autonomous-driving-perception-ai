@@ -1,7 +1,7 @@
 {
   "test_hard": {
     "tag": "M_Day1_rare_tail_TestHard",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day1_rare_tail_best.pt",
+    "weights": "checkpoints\\M_Day1_rare_tail_best.pt",
     "mAP50": 0.4623,
     "mAP50_95": 0.2529,
     "Precision": 0.5577,
@@ -55,7 +55,7 @@
   },
   "test_normal": {
     "tag": "M_Day1_rare_tail_TestNormal",
-    "weights": "F:\\ĐỀ TÀI\\checkpoints\\M_Day1_rare_tail_best.pt",
+    "weights": "checkpoints\\M_Day1_rare_tail_best.pt",
     "mAP50": 0.5362,
     "mAP50_95": 0.3241,
     "Precision": 0.6452,
