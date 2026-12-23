@@ -38,7 +38,8 @@ import java.util.Map;
 
 /**
  * Ứng dụng Desktop Java (Swing + Microsoft ONNX Runtime) cho Hệ thống Nhận thức Thị giác Giao thông Xe Tự Hành.
- * So sánh trực tiếp mô hình TRƯỚC tối ưu (M0_baseline_best.onnx) và SAU tối ưu (Champion_6class_core.onnx / Champion_current.onnx).
+ * So sánh trực tiếp mô hình TRƯỚC tối ưu (M0_baseline_best.onnx · 640px) và SAU tối ưu
+ * (Champion_4class_adas_1280.onnx · 1280px / Champion_6class_core.onnx · 960px / Champion_current.onnx · 960px).
  *
  * - Chạy giao diện Desktop: bấm nút Run trực tiếp trên IntelliJ IDEA hoặc chạy run_java_demo.bat.
  * - Chạy kiểm thử dòng lệnh (CLI): truyền tham số --cli
@@ -143,7 +144,7 @@ public class M35TrafficVisionApp extends JFrame {
 
         JPanel rightCard = new JPanel(new BorderLayout(0, 6));
         rightCard.setBorder(BorderFactory.createLineBorder(new Color(37, 99, 235), 2, true));
-        afterTitleLabel = new JLabel("SAU TỐI ƯU: Champion ONNX (960px · 6-Class Core / 10-Class)", SwingConstants.CENTER);
+        afterTitleLabel = new JLabel("SAU TỐI ƯU: Champion ONNX (4-Class 1280px · 6-Class 960px · 10-Class 960px)", SwingConstants.CENTER);
         afterTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 15));
         afterTitleLabel.setForeground(new Color(29, 78, 216));
         afterTitleLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));

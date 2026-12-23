@@ -414,15 +414,15 @@ elif active_step == STEPS[2]:
 # BƯỚC 4: DEMO SO SÁNH TRƯỚC & SAU (BEFORE VS AFTER)
 # ==============================================================================
 elif active_step == STEPS[3]:
-    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`Champion 6-Class Core` / `Champion 10-Class`)", anchor=False)
+    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`4-Class ADAS 1280px` / `6-Class Core` / `10-Class`)", anchor=False)
 
     eval_file = REPORTS_DIR / "final_m35_evaluation.json"
     if eval_file.exists():
         with st.container(horizontal=True):
-            st.metric("Đỉnh hiệu năng 6-Class Core (98,92% data)", "67.28% Hard / 72.63% Normal", "+23.64% Hard mAP@50 so với M0", border=True)
-            st.metric("Đỉnh hiệu năng 10-Class (11 Vòng Xáo trộn)", "55.60% Hard / 60.13% Normal", "+11.96% Hard mAP@50 (2.000 ảnh niêm phong)", border=True)
-            st.metric("Mức tăng Recall cảnh khó (Test-Hard)", "62.40% (6-Class) / 51.47% (10-Class)", "Tăng mạnh so với 39.56% của M0", border=True)
-            st.metric("Cảnh ban đêm Night mAP@50", "67.71% (6-Class) / 54.50% (10-Class)", "Vượt xa mức 44.39% của M0", border=True)
+            st.metric("Đỉnh 4-Class ADAS (Full-HD 1280px)", "77.29% Normal / 73.36% Hard", "TB 2.000 ảnh đạt 75.33% (Vehicle 89.94%)", border=True)
+            st.metric("Đỉnh 6-Class Core (98,92% data · 960px)", "72.63% Normal / 67.28% Hard", "+23.64% Hard mAP@50 so với M0", border=True)
+            st.metric("Đỉnh 10-Class (11 Vòng Xáo trộn · 960px)", "60.13% Normal / 55.60% Hard", "+11.96% Hard mAP@50 (2.000 ảnh niêm phong)", border=True)
+            st.metric("Vật thể nhỏ <32x32 px (AP_small@50)", "63.59% (1280px) vs 25.32% (M0)", "Tăng vọt +38.27% ở độ phân giải gốc HD", border=True)
 
     has_local_test_imgs = (DATASET_DIR / "images" / "test_hard").exists() and any((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))
     source_options = ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"]
