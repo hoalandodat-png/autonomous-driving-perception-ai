@@ -38,6 +38,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
         "person", "car", "truck", "bus", "traffic light", "traffic sign"
     };
 
+    public static final String[] CLASSES_ADAS4 = {
+        "person", "vehicle", "traffic light", "traffic sign"
+    };
+
     private static final Color[] PALETTE = {
         new Color(239, 68, 68),    // 0: person (Red)
         new Color(249, 115, 22),   // 1: rider (Orange)
@@ -138,8 +142,10 @@ public class Yolo26OnnxDetector implements AutoCloseable {
             Object rawVal = result.get(0).getValue();
             float[][][] out = (float[][][]) rawVal;
 
-            // Tự động nhận diện sơ đồ 10 lớp ([1, 14, N]) hoặc 6 lớp cốt lõi ([1, 10, N]) cũng như [1, 300, 6]
-            String[] activeClasses = (out[0].length == 4 + CLASSES_CORE6.length) ? CLASSES_CORE6 : CLASSES;
+            // Tự động nhận diện sơ đồ 4 lớp ADAS ([1, 8, N]), 6 lớp cốt lõi ([1, 10, N]) hoặc 10 lớp ([1, 14, N])
+            String[] activeClasses = (out[0].length == 4 + CLASSES_ADAS4.length)
+                ? CLASSES_ADAS4
+                : ((out[0].length == 4 + CLASSES_CORE6.length) ? CLASSES_CORE6 : CLASSES);
             if (out[0].length == 4 + activeClasses.length) {
                 int numAnchors = out[0][0].length;
                 for (int a = 0; a < numAnchors; a++) {

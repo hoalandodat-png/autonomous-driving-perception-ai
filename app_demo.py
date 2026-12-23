@@ -130,7 +130,7 @@ def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.n
 
 
 st.title("Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành", anchor=False)
-st.caption("Visual Traffic Perception System for Autonomous Driving · 11 Vòng Xáo trộn Săn Ca Khó (22k → 2k Vault) & Tối ưu 6-Class Core ADAS (67.28% Hard / 72.63% Normal mAP@50 · Python & Java ONNX)")
+st.caption("Visual Traffic Perception System for Autonomous Driving · Chinh phục mốc >75% mAP@50 (4-Class ADAS 1280px: 77.29% Normal / 73.36% Hard · 6-Class Core: 72.63% / 67.28% · 10-Class: 60.13% / 55.60%)")
 
 STEPS = [
     "Bước 1: Lọc ảnh từ tệp",
@@ -434,8 +434,9 @@ elif active_step == STEPS[3]:
     )
 
     after_models = {
-        "Champion_6Class_Core (Tinh gọn 6 lớp 98,92% data — 67.28% Hard / 72.63% Normal)": CKPT_DIR / "Champion_6class_core.pt",
-        "Champion_Current (10 lớp đầy đủ — 55.60% Hard / 60.13% Normal)": CKPT_DIR / "Champion_current.pt",
+        "Champion_4Class_ADAS_1280 (Chuẩn 4 lớp AEB Full-HD 1280px — 77.29% Normal / 73.36% Hard)": CKPT_DIR / "Champion_4class_adas_1280.pt",
+        "Champion_6Class_Core (Tinh gọn 6 lớp 98,92% data 960px — 67.28% Hard / 72.63% Normal)": CKPT_DIR / "Champion_6class_core.pt",
+        "Champion_Current (10 lớp đầy đủ 960px — 55.60% Hard / 60.13% Normal)": CKPT_DIR / "Champion_current.pt",
         "M3_Bonus_Aug (Tối ưu Vòng 1 — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
         "M2_Hard_Replay (Chuẩn mực — 1.200 Hard + 350 Replay)": CKPT_DIR / "M2_hard_replay_best.pt",
         "M1_Hard_Only (Chỉ dùng 1.200 ca khó)": CKPT_DIR / "M1_hard_only_best.pt",
@@ -512,7 +513,9 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_6Class_Core" in chosen_after_name:
+            if "Champion_4Class_ADAS_1280" in chosen_after_name:
+                after_imgsz = 1280
+            elif "Champion_6Class_Core" in chosen_after_name:
                 after_imgsz = 960
             elif "Champion_Current" in chosen_after_name and evo_st_path.exists():
                 after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
@@ -570,7 +573,9 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_6Class_Core" in chosen_after_name:
+            if "Champion_4Class_ADAS_1280" in chosen_after_name:
+                after_imgsz = 1280
+            elif "Champion_6Class_Core" in chosen_after_name:
                 after_imgsz = 960
             elif "Champion_Current" in chosen_after_name and evo_st_path.exists():
                 after_imgsz = int(load_json_cached(str(evo_st_path)).get("champion_imgsz", 640))
@@ -656,6 +661,22 @@ else:
                         st.image(
                             str(core6_png),
                             alt="Biểu đồ so sánh mAP@50 giữa cấu hình 10 lớp đầy đủ và cấu hình 6 lớp chủ lực",
+                            width="stretch",
+                        )
+            adas4_csv = REPORTS_DIR / "adas4_1280_milestone75_comparison.csv"
+            adas4_png = REPORTS_DIR / "adas4_1280_milestone75_chart.png"
+            if adas4_csv.exists():
+                with st.container(border=True):
+                    st.subheader("Chinh phục Mốc >75% mAP@50: Chuẩn 4 Lớp ADAS/AEB + Full-HD 1280px (77.29% Normal / 73.36% Hard)", anchor=False)
+                    st.dataframe(
+                        load_ablation_csv(str(adas4_csv)),
+                        hide_index=True,
+                        alt="Bảng kết quả phá mốc 75% mAP@50 với cấu hình 4 lớp ADAS ở độ phân giải gốc Full-HD 1280px",
+                    )
+                    if adas4_png.exists():
+                        st.image(
+                            str(adas4_png),
+                            alt="Biểu đồ vượt ngưỡng 75% mAP@50 của mô hình Champion 4-Class ADAS 1280px",
                             width="stretch",
                         )
         else:

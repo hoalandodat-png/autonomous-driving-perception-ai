@@ -1,0 +1,7 @@
+Model,Classes,Resolution,Hard_mAP50,Hard_mAP50_95,Normal_mAP50,Normal_mAP50_95
+M0_Baseline (10-Class · 640px),10,640,0.4364,0.2405,0.494,0.2978
+Day11_Champion (10-Class · 960px),10,960,0.556,0.3121,0.6013,0.3716
+Champion_6Class_Core (6-Class · 960px),6,960,0.6728,0.3887,0.7263,0.4654
+M0_Baseline (4-Class ADAS · 640px),4,640,0.6047,0.2955,0.6652,0.3746
+Champion_4Class_ADAS (1280px Single-Pass),4,1280,0.7325,0.3773,0.7671,0.4528
+Champion_4Class_ADAS (1280px + Multi-Scale TTA),4,1280,0.7336,0.3807,0.7729,0.4599

@@ -76,9 +76,10 @@ public class M35TrafficVisionApp extends JFrame {
         this.rootDir = rootDir;
 
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
+        Path adas4Path = rootDir.resolve("checkpoints").resolve("Champion_4class_adas_1280.onnx");
         Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
         Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"));
+        Path m3Path = Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx")));
         this.m0Detector = new Yolo26OnnxDetector(m0Path);
         this.m3Detector = new Yolo26OnnxDetector(m3Path);
 
@@ -319,16 +320,17 @@ public class M35TrafficVisionApp extends JFrame {
             gComb.drawImage(vis3, vis0.getWidth(), 0, null);
             gComb.dispose();
 
-            // Cập nhật bảng thống kê từng class
+            // Cập nhật bảng thống kê từng class (hỗ trợ động cả 10-Class, 6-Class và 4-Class ADAS 'vehicle')
             Map<String, int[]> counts = new LinkedHashMap<>();
             for (String c : Yolo26OnnxDetector.CLASSES) {
                 counts.put(c, new int[]{0, 0});
             }
+            counts.putIfAbsent("vehicle", new int[]{0, 0});
             for (var d : res0.detections()) {
-                counts.get(d.className())[0]++;
+                counts.computeIfAbsent(d.className(), k -> new int[]{0, 0})[0]++;
             }
             for (var d : res3.detections()) {
-                counts.get(d.className())[1]++;
+                counts.computeIfAbsent(d.className(), k -> new int[]{0, 0})[1]++;
             }
             classTableModel.setRowCount(0);
             for (var entry : counts.entrySet()) {
@@ -361,9 +363,10 @@ public class M35TrafficVisionApp extends JFrame {
      */
     private static void runCliVerification(Path rootDir) throws Exception {
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
+        Path adas4Path = rootDir.resolve("checkpoints").resolve("Champion_4class_adas_1280.onnx");
         Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
         Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"));
+        Path m3Path = Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx")));
         System.out.println("=== KIỂM THỬ SỰ VẬN HÀNH CỦA JAVA ONNX RUNTIME (M0 vs CHAMPION) ===");
         System.out.println("Java Version   : " + System.getProperty("java.version"));
         System.out.println("Model Baseline : " + m0Path.getFileName());

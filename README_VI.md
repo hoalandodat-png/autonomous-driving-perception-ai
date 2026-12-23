@@ -86,6 +86,20 @@ Trong `194.744` vật thể gốc, 4 lớp cực hiếm (`train 0,02%`, `motor 0
   <img src="artifacts_m35/reports/core6_vs_full10_chart.png" width="96%" alt="Biểu đồ so sánh bước nhảy vọt hiệu năng 6-Class Core vs 10-Class">
 </p>
 
+### 4. Phá Vỡ Cột Mốc `> 75%` `mAP@50`: Chuẩn `4-Class ADAS/AEB` + Độ Phân Giải Gốc Full-HD `1280px`
+
+Khi hợp nhất nhóm ô tô cơ giới (`car + truck + bus` $\rightarrow$ `vehicle`) để triệt tiêu lỗi nhầm lẫn xe bán tải/SUV/xe tải trong đêm tối (vẫn bảo toàn trọn vẹn **`98,92%`** vật thể giao thông: `person`, `vehicle`, `traffic light`, `traffic sign`) kết hợp huấn luyện ở độ phân giải gốc Full-HD **`1280px`**, mô hình chính thức **vượt xa mốc `75%`**: đạt **`77.29%` `mAP@50`** trên `Test-Normal` (`76.71%` ngay ở chế độ Single-Pass thời gian thực, `Precision = 80.18%`, riêng lớp `vehicle` đạt **`89.94%`**) và **`73.36%` `mAP@50`** trên `Test-Hard` (**trung bình toàn bộ 2.000 ảnh kiểm thử đạt `75.33%`**, vật thể nhỏ `AP_small@50` vọt lên **`63.59%`**):
+
+| Cấu hình `4-Class ADAS / AEB` (`98,92%` Lưu lượng) | Phân giải | Test-Hard `mAP@50` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | Normal `Precision` | TB Chung 2.000 Ảnh |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline` (Mốc tham chiếu 4-Class)** | `640px` | `60.47%` | `61.52%` | `46.43%` | `66.52%` | `73.69%` | `63.50%` |
+| **`Champion_4class_adas_1280` (Single-Pass Thực tế)** | `1280px` | **`73.25%`** | `70.37%` | **`63.59%`** | **`76.71%`** ✅ | `79.87%` | **`74.98%`** |
+| **`Champion_4class_adas_1280` (+ Đa tỉ lệ TTA)** 🏆 | `1280px` | **`73.36%`** | **`71.24%`** | `62.89%` | **`77.29%`** ✅ | **`80.18%`** | **`75.33%`** ✅ |
+
+<p align="center">
+  <img src="artifacts_m35/reports/adas4_1280_milestone75_chart.png" width="96%" alt="Biểu đồ phá mốc 75%+ với cấu hình 4-Class ADAS Full-HD 1280px">
+</p>
+
 ---
 
 ## ⚡ Hướng Dẫn Cài Đặt & Khởi Chạy Nhanh

@@ -2,7 +2,7 @@
 
 # 🚘 Visual Traffic Perception System for Autonomous Driving
 
-**11-Round Shuffled Hard-Example Mining (`22k` $\rightarrow$ `2k` Vault), 6-Class Core ADAS Optimization (`67.28%` Hard / `72.63%` Normal mAP@50) & End-to-End NMS-Free ONNX (`Python` · `Java 21–26`)**
+**11-Round Shuffled Hard-Mining (`22k` $\rightarrow$ `2k` Vault), Multi-Tier ADAS Taxonomy Optimization (`77.29%` Normal / `73.36%` Hard mAP@50 at Full-HD `1280px`) & Zero-NMS ONNX (`Python` · `Java 21–26`)**
 
 [**🇬🇧 English**](README.md) · [**🇻🇳 Tiếng Việt**](README_VI.md) · [**📊 Benchmarks**](#-quantitative-benchmarks) · [**⚡ Quickstart**](#-quickstart) · [**📦 Pretrained Weights**](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/releases)
 
@@ -91,6 +91,20 @@ In raw BDD100K (`194,744` audited objects), 4 ultra-rare tail classes (`train 0.
 
 <p align="center">
   <img src="artifacts_m35/reports/core6_vs_full10_chart.png" width="96%" alt="6-Class Core ADAS Profile vs 10-Class Full Benchmark Comparison">
+</p>
+
+### 4. Breaking the `75%+` Milestone: 4-Class AEB/ADAS Standard + Native Full-HD `1280px`
+
+Unifying four-wheel motor vehicles (`car + truck + bus` $\rightarrow$ `vehicle`) eliminates night-glare pickup/SUV/truck label ambiguity while preserving **`98.92%`** of road instances (`person`, `vehicle`, `traffic light`, `traffic sign`). Training at native dashcam Full-HD **`1280px`** (`scale=0.35`, `close_mosaic=6`) unlocks **1.82× higher pixel density** on distant signals, breaking **`77.29%` Test-Normal `mAP@50`** (`76.71%` single-pass real-time, `80.18%` Precision, **`89.94%` `vehicle` AP@50**) and **`73.36%` Test-Hard `mAP@50`** (**`75.33%` combined mean across all 2,000 test images**, with small-object `AP_small@50` leaping to **`63.59%`**):
+
+| 4-Class ADAS / AEB Profile (`98.92%` Traffic Coverage) | Resolution | Test-Hard `mAP@50` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | Normal `Precision` | Combined 2k Mean |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`M0_Baseline` (4-Class Reference)** | `640px` | `60.47%` | `61.52%` | `46.43%` | `66.52%` | `73.69%` | `63.50%` |
+| **`Champion_4class_adas_1280` (Single-Pass Real-Time)** | `1280px` | **`73.25%`** | `70.37%` | **`63.59%`** | **`76.71%`** ✅ | `79.87%` | **`74.98%`** |
+| **`Champion_4class_adas_1280` (+ Multi-Scale TTA)** 🏆 | `1280px` | **`73.36%`** | **`71.24%`** | `62.89%` | **`77.29%`** ✅ | **`80.18%`** | **`75.33%`** ✅ |
+
+<p align="center">
+  <img src="artifacts_m35/reports/adas4_1280_milestone75_chart.png" width="96%" alt="Breaking the 75%+ Milestone with 4-Class ADAS Full-HD 1280px">
 </p>
 
 <details>
