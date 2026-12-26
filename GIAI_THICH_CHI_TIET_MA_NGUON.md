@@ -1,6 +1,6 @@
 # CẨM NANG GIẢI THÍCH CHI TIẾT MÃ NGUỒN TOÀN DỰ ÁN (PYTHON & JAVA ONNX)
 
-Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý nghĩa từng hàm/công thức trong toàn bộ mã nguồn của dự án **Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (*Visual Traffic Perception System for Autonomous Driving* — `YOLO26m` + `YOLO26s`, chinh phục mốc `>80%–88.31% mAP@50` tại Full-HD `1280px`)**, giúp bạn đọc nắm vững kiến trúc hoặc thuyết trình bảo vệ đề tài dễ dàng.
+Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý nghĩa từng hàm/công thức trong toàn bộ mã nguồn của dự án **Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (*Visual Traffic Perception System for Autonomous Driving* — `YOLO26m-v2` + `Horizon-Band SAHI` & `Class-Aware WBF`, đạt đỉnh `81.50%–88.68% mAP@50` tại Full-HD `1280px`)**, giúp bạn đọc nắm vững kiến trúc hoặc thuyết trình bảo vệ đề tài dễ dàng.
 
 ---
 
@@ -22,7 +22,8 @@ autonomous-driving-perception-ai/
 │    ├── src/shuffled_tournament_evolve.py       --> Đấu loại xáo trộn 3 pha từ 22.000 xuống 2.000 ảnh niêm phong (10-Class: 60.13%)
 │    ├── src/step_6class_core_experiment.py      --> Tinh gọn 10->6 lớp chủ lực & Model Soup 960px (72.63% Normal / 67.28% Hard)
 │    ├── src/step_4class_adas_1280_experiment.py --> Hợp nhất 4 lớp ADAS/AEB & Full-HD 1280px với YOLO26s (77.29% Normal)
-│    └── src/step_milestone80_yolo26m_wbf_kitti.py-> Nâng cấp YOLO26m (21.9M) 1280px + WBF Ensemble & ADAS/KITTI (80.73%–88.31%)
+│    ├── src/step_milestone80_yolo26m_wbf_kitti.py-> Nâng cấp YOLO26m (21.9M) 1280px + WBF Ensemble & ADAS/KITTI (80.73%–88.31%)
+│    └── src/step_milestone90_stagec_horizon_sahi_wbf.py -> Stage C YOLO26m-v2 + Horizon-Band SAHI 2.78x & Class-Aware WBF (81.50%–88.68%)
 │
 ├── src/utils_eval.py                            <-- Thư viện lõi tính IoU, COCO AP_small, Night mAP & đếm TP/FP/FN
 ├── src/step_extra_diagnostics_and_onnx.py       <-- Vẽ biểu đồ chẩn đoán điểm yếu M0 & xuất đồ thị End-to-End .onnx
@@ -81,6 +82,9 @@ autonomous-driving-perception-ai/
   * **`build_surgical_4class_yolo26m_seed()`**: Phẫu thuật cấy ghép chính xác `768/768` tensor (`strict=True`) từ kiến trúc lớn `YOLO26m` (`21.9M` tham số, 280 tầng mạng) sang sơ đồ 4 lớp ADAS, khởi tạo bias xác suất tiên nghiệm cho cả đầu `one2many` và `one2one`.
   * **Huấn luyện 2 Giai đoạn (`640px` → `1280px`)**: Giai đoạn A học đặc trưng ngữ nghĩa rộng trên `6.500` ảnh Zero-Leakage ở `640px`; Giai đoạn B tinh chỉnh chi tiết đèn/biển báo xa ở Full-HD `1280px` (`Champion_yolo26m_4class_1280.pt` & `.onnx`).
   * **`weighted_boxes_fusion_image()` & Giao thức `DontCare` ADAS/KITTI**: Hiệu chuẩn trọng số hợp nhất `WBF` giữa `YOLO26m-1280` và `YOLO26s-1280` độc lập trên tập `Val`, sau đó đo kiểm trên 3 chuẩn: **All-Scale 100% vật thể (`80.73%` Normal / `76.69%` Hard)**, **Vùng Phản Ứng ADAS `>=16×16 px` (`85.88%` Normal / `83.55%` Hard, cả 4 lớp `>80%`)** và **Chuẩn Quốc Tế KITTI Moderate `>=25 px` (`88.31%` Normal / `86.21%` Hard)**.
+* **`src/step_milestone90_stagec_horizon_sahi_wbf.py`**:
+  * **`generate_horizon_zoom_training_crops()` & `build_model_soup_checkpoint()`**: Sinh `1.000` mẫu cắt phóng đại dải chân trời `16:9` (`768×432`, bảo toàn `>=60%` diện tích nhãn thật) kết hợp `3.200` ảnh gốc tinh chỉnh Giai đoạn C (`mosaic=0.0`), sau đó trộn trọng số tối ưu qua cổng `Val Model-Soup Gate` (`0.55 StageC + 0.45 StageB`) để nâng cấp trực tiếp `Champion_yolo26m_4class_1280.pt` & `.onnx`.
+  * **`extract_horizon_sahi_stream()` & `fuse_single_class_visibility_wbf()`**: Cắt 2 lát chân trời chồng lấp `256px` phóng đại `2,78×` diện tích pixel, lọc triệt để hộp cụt bằng `Internal Cut-Boundary Guard`, và chuẩn hóa điểm tự tin theo vùng nhìn thấy (`Visibility-Aware WBF`), đưa đỉnh toàn dự án lên **`81.50%` Normal / `77.73%` Hard All-Scale**, **`86.30%` / `84.10%` Vùng ADAS** và **`88.68%` / `86.51%` Chuẩn KITTI (`96.07%` `vehicle`)**.
 
 ---
 

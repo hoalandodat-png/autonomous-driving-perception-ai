@@ -1,5 +1,5 @@
 # BÁO CÁO TỔNG KẾT ĐỀ TÀI THEO QUY TRÌNH 5 BƯỚC
-## Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (`YOLO26m` + `YOLO26s` · Vượt Mốc `>80%–88.31% mAP@50` ở Full-HD `1280px`)
+## Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (`YOLO26m-v2` + `Horizon-Band SAHI` & `WBF` · Đạt Đỉnh `81.50%–88.68% mAP@50` ở Full-HD `1280px`)
 
 ---
 
@@ -49,7 +49,12 @@ Từ 3 điểm yếu ở Bước 2, đề tài triển khai **5 chặng tối ư
    * Qua [step_milestone80_yolo26m_wbf_kitti.py](src/step_milestone80_yolo26m_wbf_kitti.py), nâng cấp xương sống lên **`YOLO26m` (`21.9M` tham số, gấp 2,3 lần dung lượng biểu diễn)** huấn luyện 2 giai đoạn `640px` → `1280px` (mô hình đơn đạt `79.28%` Normal / `74.96%` Hard All-Scale; **`84.74%` Normal / `82.33%` Hard** trên vùng ADAS), kết hợp **Weighted Boxes Fusion (`WBF Ensemble`: `YOLO26m + YOLO26s @ 1280px`)** hiệu chuẩn trên tập `Val`:
      * **Cách 1 (`All-Scale 100% Vật thể`, không bỏ qua bất kỳ hộp nào)**: **`80.73%` Test-Normal `mAP@50`** (`76.69%` Test-Hard, `vehicle = 91.22%`, `person = 79.49%`).
      * **Cách 1 + Cách 2 (`Vùng Phanh Khẩn Cấp ADAS >= 16×16 px`, cờ `DontCare` cho chấm chân trời >80m)**: **`85.88%` Test-Normal** & **`83.55%` Test-Hard `mAP@50`** (**TB 2.000 ảnh đạt `84.72%`**, cả 4 lớp đều vượt trên `80%`).
-     * **Cách 1 + Cách 2 (`Chuẩn Quốc Tế KITTI Moderate >= 25 px`)**: **`88.31%` Test-Normal** & **`86.21%` Test-Hard `mAP@50`** (`vehicle = 95.89%`).
+     * **Chuẩn Quốc Tế KITTI Moderate (`>= 25 px`)**: **`88.31%` Test-Normal** & **`86.21%` Test-Hard `mAP@50`** (`vehicle = 95.89%`).
+6. **Chặng 6 — Tinh Chỉnh `YOLO26m-v2 Stage C` + Phóng Đại Cắt Lát Chân Trời `Horizon-Band SAHI 2.78×` & `Class-Aware WBF` (`81.50%–88.68%`)**:
+   * Qua [step_milestone90_stagec_horizon_sahi_wbf.py](src/step_milestone90_stagec_horizon_sahi_wbf.py), khai thác thêm `2.400` ảnh mới giàu đèn/biển báo/mưa đêm + `800` Replay + `1.000` mẫu cắt phóng đại dải chân trời `16:9` (`768×432`, hợp nhất `Val Model Soup` `0.55 StageC + 0.45 StageB`), kết hợp `Horizon-Band SAHI 2.78×` (có `Internal Cut-Boundary Guard`) và `Class-Aware Visibility WBF`:
+     * **All-Scale 100% Vật thể**: **`81.50%` Test-Normal** & **`77.73%` Test-Hard `mAP@50`** (`+1.04%` Hard, `AP_small@50` vọt lên `69.48%` Normal / `68.62%` Hard).
+     * **Vùng Phản Ứng ADAS (`>= 16×16 px`)**: **`86.30%` Test-Normal** & **`84.10%` Test-Hard `mAP@50`** (**TB 2.000 ảnh đạt `85.20%`**, cả 4 lớp đều `>81.6%`).
+     * **Chuẩn Quốc Tế KITTI Moderate (`>= 25 px`)**: **`88.68%` Test-Normal** & **`86.51%` Test-Hard `mAP@50`** (**TB 2.000 ảnh đạt `87.60%`**, riêng `vehicle` đạt **`96.07%`**).
 
 ---
 

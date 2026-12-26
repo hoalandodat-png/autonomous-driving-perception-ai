@@ -1,6 +1,6 @@
 """
 Ứng dụng Trình diễn & Thực nghiệm 5 Bước — Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành
-(YOLO26m + YOLO26s · Full-HD 1280px · Vượt mốc >80%–88.31% mAP@50 · Python & Java ONNX).
+(YOLO26m-v2 + Horizon-Band SAHI & Class-Aware WBF · Full-HD 1280px · 81.50% All-Scale / 86.30% ADAS / 88.68% KITTI · Python & Java ONNX).
 Tuân thủ kiến trúc Streamlit 1.68+ (native containers, segmented navigation, accessible alt descriptions).
 """
 from __future__ import annotations
@@ -131,7 +131,7 @@ def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.n
 
 
 st.title("Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành", anchor=False)
-st.caption("Visual Traffic Perception System for Autonomous Driving · Chinh phục mốc >80%–88% mAP@50 (YOLO26m+WBF 1280px: 80.73% Toàn cục / 85.88% Vùng ADAS / 88.31% KITTI · Python & Java ONNX)")
+st.caption("Visual Traffic Perception System for Autonomous Driving · Đỉnh hiệu năng 81.50% All-Scale (77.73% Hard) · 86.30% / 84.10% Vùng ADAS · 88.68% KITTI (YOLO26m-v2 + Horizon-SAHI & WBF 1280px · Python & Java ONNX)")
 
 STEPS = [
     "Bước 1: Lọc ảnh từ tệp",
@@ -420,9 +420,9 @@ elif active_step == STEPS[3]:
     eval_file = REPORTS_DIR / "final_m35_evaluation.json"
     if eval_file.exists():
         with st.container(horizontal=True):
-            st.metric("Cách 1 (WBF YOLO26m+26s · 100% Vật thể)", "80.73% Normal / 76.69% Hard", "Vượt mốc >80% không bỏ sót vật thể nhỏ", border=True)
-            st.metric("Cách 1+2 (Vùng Tác Chiến ADAS >=16px)", "85.88% Normal / 83.55% Hard", "Cả 4 lớp đều đạt >80.5% – 93.7%", border=True)
-            st.metric("Chuẩn Quốc Tế KITTI Moderate (>=25px)", "88.31% Normal / 86.21% Hard", "TB 2.000 ảnh đạt 87.26% (Vehicle 95.89%)", border=True)
+            st.metric("SAHI + Class-Aware WBF (100% Vật thể)", "81.50% Normal / 77.73% Hard", "Tăng vọt vật thể nhỏ AP_small 69.48%", border=True)
+            st.metric("Vùng Phản Ứng ADAS (>=16x16 px)", "86.30% Normal / 84.10% Hard", "Cả 4 lớp đều đạt >81.6% – 94.0%", border=True)
+            st.metric("Chuẩn Quốc Tế KITTI Moderate (>=25px)", "88.68% Normal / 86.51% Hard", "TB 2.000 ảnh đạt 87.60% (Vehicle 96.07%)", border=True)
             st.metric("Đỉnh 6-Class (960px) & 10-Class (11 Vòng)", "72.63% (6-Cls) / 60.13% (10-Cls)", "Zero Catastrophic Forgetting", border=True)
 
     has_local_test_imgs = (DATASET_DIR / "images" / "test_hard").exists() and any((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))
@@ -435,7 +435,7 @@ elif active_step == STEPS[3]:
     )
 
     after_models = {
-        "Champion_YOLO26m_4Class_1280 (Mạng lớn 21.9M Full-HD — 80.73% WBF / 85.88% ADAS / 88.31% KITTI)": CKPT_DIR / "Champion_yolo26m_4class_1280.pt",
+        "Champion_YOLO26m_4Class_1280 (YOLO26m-v2 21.9M Stage C Soup — 81.50% SAHI+WBF / 86.30% ADAS / 88.68% KITTI)": CKPT_DIR / "Champion_yolo26m_4class_1280.pt",
         "Champion_4Class_ADAS_1280 (YOLO26s 9.5M Full-HD 1280px — 77.29% Normal / 73.36% Hard)": CKPT_DIR / "Champion_4class_adas_1280.pt",
         "Champion_6Class_Core (Tinh gọn 6 lớp 98,92% data 960px — 67.28% Hard / 72.63% Normal)": CKPT_DIR / "Champion_6class_core.pt",
         "Champion_Current (10 lớp đầy đủ 960px — 55.60% Hard / 60.13% Normal)": CKPT_DIR / "Champion_current.pt",
@@ -685,7 +685,7 @@ else:
             m80_png = REPORTS_DIR / "milestone80_yolo26m_wbf_kitti_chart.png"
             if m80_csv.exists():
                 with st.container(border=True):
-                    st.subheader("Chinh phục Mốc >80%–88.31% mAP@50: YOLO26m (21.9M) + WBF Ensemble & Vùng Tác Chiến ADAS", anchor=False)
+                    st.subheader("Chinh phục Mốc >80% mAP@50: YOLO26m (21.9M) + WBF Ensemble & Vùng Tác Chiến ADAS", anchor=False)
                     st.dataframe(
                         load_ablation_csv(str(m80_csv)),
                         hide_index=True,
@@ -695,6 +695,22 @@ else:
                         st.image(
                             str(m80_png),
                             alt="Biểu đồ tổng kết bứt phá vượt ngưỡng 80% mAP@50 của Cách 1 và Cách 2",
+                            width="stretch",
+                        )
+            m90_csv = REPORTS_DIR / "milestone90_stagec_sahi_wbf_comparison.csv"
+            m90_png = REPORTS_DIR / "milestone90_stagec_sahi_wbf_chart.png"
+            if m90_csv.exists():
+                with st.container(border=True):
+                    st.subheader("Đỉnh Hiệu Năng Tối Đa Trên 8GB VRAM: YOLO26m-v2 Stage C + Horizon-Band SAHI 2.78× & Class-Aware WBF (81.50% All-Scale · 86.30% ADAS · 88.68% KITTI)", anchor=False)
+                    st.dataframe(
+                        load_ablation_csv(str(m90_csv)),
+                        hide_index=True,
+                        alt="Bảng kết quả đỉnh cao mới của Giải pháp 2 + Giải pháp 1 đạt 81.50% Normal / 77.73% Hard All-Scale, 86.30% / 84.10% ADAS và 88.68% / 86.51% KITTI Moderate",
+                    )
+                    if m90_png.exists():
+                        st.image(
+                            str(m90_png),
+                            alt="Biểu đồ đối chiếu đỉnh độ chính xác mới của Stage C YOLO26m-v2 kết hợp Horizon-Band SAHI 2.78x và Class-Aware WBF",
                             width="stretch",
                         )
         else:
@@ -766,7 +782,7 @@ else:
         with st.container(border=True):
             st.subheader("Tổng kết Lộ trình Tiến hóa Đã Đạt & Hướng Mở rộng Công nghiệp Tiếp Theo", anchor=False)
             st.markdown(
-                "1. **Đã hoàn thành — 11 vòng Xáo trộn Săn ca khó (`22.000` → `2.000` ảnh niêm phong) & Đa tầng ADAS Full-HD `1280px`**: Nâng hiệu năng từ `43.64%` (`M0`) lên **`80.73%` All-Scale (100% vật thể)**, **`85.88%` Normal / `83.55%` Hard trên Vùng Phản Ứng ADAS (`>=16×16 px`)** và **`88.31%` theo chuẩn quốc tế KITTI Moderate (`>=25 px`)** nhờ kết hợp `YOLO26m (21.9M)` + `YOLO26s (9.5M)` qua `Weighted Boxes Fusion (WBF)`.\n"
+                "1. **Đã hoàn thành — 11 vòng Xáo trộn Săn ca khó (`22.000` → `2.000` ảnh niêm phong), `YOLO26m-v2 Stage C` & `Horizon-Band SAHI 2.78× + Class-Aware WBF` (`1280px`)**: Nâng hiệu năng từ `43.64%` (`M0`) lên **`81.50%` Normal / `77.73%` Hard All-Scale (100% vật thể)**, **`86.30%` Normal / `84.10%` Hard trên Vùng Phản Ứng ADAS (`>=16×16 px`)** và **`88.68%` Normal / `86.51%` Hard theo chuẩn quốc tế KITTI Moderate (`>=25 px`, riêng `vehicle` đạt `96.07%`)**.\n"
                 "2. **Lượng tử hóa TensorRT FP16/INT8 trên NVIDIA Jetson Orin**: Biên dịch đồ thị `Champion_yolo26m_4class_1280.onnx` sang TensorRT Engine phục vụ suy luận thời gian thực trên ECU xe tự hành.\n"
                 "3. **Theo vết đa đối tượng theo chuỗi thời gian (Multi-Object Tracking — `ByteTrack` / `BoT-SORT`)**: Kết hợp bộ lọc Kalman ước lượng vận tốc tương đối và thời gian va chạm (`Time-to-Collision — TTC`) cho phanh khẩn cấp AEB."
             )

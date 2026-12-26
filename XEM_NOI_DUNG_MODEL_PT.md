@@ -36,11 +36,11 @@
 
 ## 📦 File: `Champion_yolo26m_4class_1280.pt`
 - **Đường dẫn**: `checkpoints/Champion_yolo26m_4class_1280.pt`
-- **Dung lượng**: `42.09 MB`
-- **Ngày lưu**: `2026-12-26T15:57:06.206895+07:00`
+- **Dung lượng**: `42.10 MB`
+- **Ngày lưu**: `2026-12-26T19:47:26.685073`
 - **Tổng số tham số (Parameters)**: `21,779,056` (`torch.float16`)
 - **Số lượng Class (`nc`)**: `4` -> `['person', 'vehicle', 'traffic light', 'traffic sign']`
-- **Cấu hình Huấn luyện lưu kèm**: `optimizer=MuSGD`, `lr0=0.00055`, `epochs=10`, `imgsz=1280`, `batch=2`
+- **Cấu hình Huấn luyện lưu kèm**: `optimizer=MuSGD`, `lr0=0.00026`, `epochs=6`, `imgsz=1280`, `batch=2`
 
 ---
 

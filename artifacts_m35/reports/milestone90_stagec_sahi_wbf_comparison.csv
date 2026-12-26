@@ -1,0 +1,8 @@
+Model_Variant,Evaluation_Protocol,Hard_mAP50,Hard_mAP50_95,Normal_mAP50,Normal_mAP50_95,Mean_2000_mAP50
+YOLO26m-v2 Stage C Single-Pass (1280px),All-Scale 100% Objects,0.7453,0.3892,0.7866,0.4664,0.7659
+YOLO26m-v2 Stage C + TTA (1280px),All-Scale 100% Objects,0.7532,0.3926,0.7944,0.4763,0.7738
+Giải pháp 2: Full-Frame Multi-Model WBF,All-Scale 100% Objects,0.7678,0.4043,0.8081,0.4858,0.788
+Giải pháp 2+1: Horizon-SAHI 2.78x + Class-Aware WBF,All-Scale 100% Objects,0.7773,0.4116,0.815,0.4905,0.7961
+YOLO26m-v2 Stage C + TTA (ADAS >=16x16px),Actionable ADAS >=16x16px,0.8265,0.4657,0.8497,0.5371,0.8381
+Giải pháp 2+1: Horizon-SAHI + WBF (ADAS >=16x16px),Actionable ADAS >=16x16px,0.841,0.4761,0.863,0.544,0.852
+Giải pháp 2+1: Horizon-SAHI + WBF (KITTI >=25px),KITTI Moderate >=25px,0.8651,0.5254,0.8868,0.5864,0.876

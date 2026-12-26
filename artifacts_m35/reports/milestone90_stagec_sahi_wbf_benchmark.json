@@ -1,0 +1,468 @@
+{
+  "experiment": "Solution 2 + Solution 1: Stage C YOLO26m-v2 (Fresh Small-Signal/Night + 16:9 Horizon Zoom Crops + Val Soup) + Horizon-Band SAHI 2.78x & Class-Aware Visibility WBF",
+  "classes_4_adas": [
+    "person",
+    "vehicle",
+    "traffic light",
+    "traffic sign"
+  ],
+  "stage_c_model_soup_gate": {
+    "winning_alpha_stageC": 0.55,
+    "winning_val_fitness": 0.58664,
+    "candidates": {
+      "alpha_1.00": {
+        "val_mAP50": 0.7406,
+        "val_mAP50_95": 0.3971,
+        "fitness": 0.58603
+      },
+      "alpha_0.75": {
+        "val_mAP50": 0.7415,
+        "val_mAP50_95": 0.3972,
+        "fitness": 0.58657
+      },
+      "alpha_0.55": {
+        "val_mAP50": 0.7418,
+        "val_mAP50_95": 0.397,
+        "fitness": 0.58664
+      },
+      "alpha_0.35": {
+        "val_mAP50": 0.7407,
+        "val_mAP50_95": 0.3962,
+        "fitness": 0.58568
+      },
+      "alpha_0.00": {
+        "val_mAP50": 0.7376,
+        "val_mAP50_95": 0.3932,
+        "fitness": 0.58262
+      }
+    }
+  },
+  "class_aware_val_calibrated_wbf": {
+    "person": {
+      "iou_thr": 0.54,
+      "max_sahi_area_px2": 12100.0,
+      "full_weights_m2x1_m2tta_m1tta_stta": [
+        1.1,
+        1.8,
+        0.0,
+        1.0
+      ],
+      "sahi_weights_m2_s": [
+        1.2,
+        0.65
+      ],
+      "val_AP50": 0.7481,
+      "val_AP50_95": 0.4137
+    },
+    "vehicle": {
+      "iou_thr": 0.54,
+      "max_sahi_area_px2": 25600.0,
+      "full_weights_m2x1_m2tta_m1tta_stta": [
+        1.1,
+        1.8,
+        0.0,
+        1.0
+      ],
+      "sahi_weights_m2_s": [
+        1.35,
+        0.7
+      ],
+      "val_AP50": 0.8658,
+      "val_AP50_95": 0.5468
+    },
+    "traffic light": {
+      "iou_thr": 0.62,
+      "max_sahi_area_px2": 5184.0,
+      "full_weights_m2x1_m2tta_m1tta_stta": [
+        0.9,
+        1.6,
+        1.1,
+        1.0
+      ],
+      "sahi_weights_m2_s": [
+        1.05,
+        0.55
+      ],
+      "val_AP50": 0.7142,
+      "val_AP50_95": 0.2878
+    },
+    "traffic sign": {
+      "iou_thr": 0.54,
+      "max_sahi_area_px2": 12100.0,
+      "full_weights_m2x1_m2tta_m1tta_stta": [
+        1.1,
+        1.8,
+        0.0,
+        1.0
+      ],
+      "sahi_weights_m2_s": [
+        1.2,
+        0.65
+      ],
+      "val_AP50": 0.7614,
+      "val_AP50_95": 0.4251
+    }
+  },
+  "previous_milestone80_reference": {
+    "test_hard_all_scale_mAP50": 0.7669,
+    "test_normal_all_scale_mAP50": 0.8073,
+    "test_hard_adas16_mAP50": 0.8355,
+    "test_normal_adas16_mAP50": 0.8588,
+    "test_hard_kitti25_mAP50": 0.8621,
+    "test_normal_kitti25_mAP50": 0.8831
+  },
+  "models": {
+    "YOLO26m_v2_StageC_1280_SinglePass": {
+      "test_hard": {
+        "all_scale_strict": {
+          "mAP50": 0.7453,
+          "mAP50_95": 0.3892,
+          "Precision": 0.7682,
+          "Recall": 0.6961,
+          "AP_small_50": 0.6598,
+          "Night_mAP50": 0.7169,
+          "per_class_AP50": {
+            "person": 0.7353,
+            "vehicle": 0.8286,
+            "traffic light": 0.6882,
+            "traffic sign": 0.7291
+          },
+          "per_class_AP50_95": {
+            "person": 0.3947,
+            "vehicle": 0.5053,
+            "traffic light": 0.2633,
+            "traffic sign": 0.3934
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.8221,
+          "mAP50_95": 0.4681,
+          "Night_mAP50": 0.7581,
+          "per_class_AP50": {
+            "person": 0.792,
+            "vehicle": 0.8834,
+            "traffic light": 0.8062,
+            "traffic sign": 0.8069
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.847,
+          "mAP50_95": 0.5164,
+          "per_class_AP50": {
+            "person": 0.8003,
+            "vehicle": 0.9322,
+            "traffic light": 0.847,
+            "traffic sign": 0.8085
+          }
+        }
+      },
+      "test_normal": {
+        "all_scale_strict": {
+          "mAP50": 0.7866,
+          "mAP50_95": 0.4664,
+          "Precision": 0.8026,
+          "Recall": 0.7256,
+          "AP_small_50": 0.6687,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.7802,
+            "vehicle": 0.8948,
+            "traffic light": 0.7298,
+            "traffic sign": 0.7417
+          },
+          "per_class_AP50_95": {
+            "person": 0.4764,
+            "vehicle": 0.6223,
+            "traffic light": 0.3385,
+            "traffic sign": 0.4285
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.843,
+          "mAP50_95": 0.5319,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.8103,
+            "vehicle": 0.9266,
+            "traffic light": 0.8225,
+            "traffic sign": 0.8127
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8685,
+          "mAP50_95": 0.5742,
+          "per_class_AP50": {
+            "person": 0.8221,
+            "vehicle": 0.9509,
+            "traffic light": 0.863,
+            "traffic sign": 0.8382
+          }
+        }
+      }
+    },
+    "YOLO26m_v2_StageC_1280_TTA": {
+      "test_hard": {
+        "all_scale_strict": {
+          "mAP50": 0.7532,
+          "mAP50_95": 0.3926,
+          "Precision": 0.7686,
+          "Recall": 0.7019,
+          "AP_small_50": 0.6622,
+          "Night_mAP50": 0.724,
+          "per_class_AP50": {
+            "person": 0.741,
+            "vehicle": 0.8332,
+            "traffic light": 0.7048,
+            "traffic sign": 0.7338
+          },
+          "per_class_AP50_95": {
+            "person": 0.395,
+            "vehicle": 0.5131,
+            "traffic light": 0.2673,
+            "traffic sign": 0.3948
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.8265,
+          "mAP50_95": 0.4657,
+          "Night_mAP50": 0.7655,
+          "per_class_AP50": {
+            "person": 0.7921,
+            "vehicle": 0.8861,
+            "traffic light": 0.816,
+            "traffic sign": 0.8118
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8534,
+          "mAP50_95": 0.5172,
+          "per_class_AP50": {
+            "person": 0.8003,
+            "vehicle": 0.9375,
+            "traffic light": 0.8575,
+            "traffic sign": 0.8181
+          }
+        }
+      },
+      "test_normal": {
+        "all_scale_strict": {
+          "mAP50": 0.7944,
+          "mAP50_95": 0.4763,
+          "Precision": 0.8042,
+          "Recall": 0.7314,
+          "AP_small_50": 0.6681,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.7934,
+            "vehicle": 0.9048,
+            "traffic light": 0.7277,
+            "traffic sign": 0.7515
+          },
+          "per_class_AP50_95": {
+            "person": 0.4853,
+            "vehicle": 0.6364,
+            "traffic light": 0.3446,
+            "traffic sign": 0.4389
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.8497,
+          "mAP50_95": 0.5371,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.8206,
+            "vehicle": 0.9315,
+            "traffic light": 0.824,
+            "traffic sign": 0.8225
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8753,
+          "mAP50_95": 0.5808,
+          "per_class_AP50": {
+            "person": 0.8324,
+            "vehicle": 0.955,
+            "traffic light": 0.8626,
+            "traffic sign": 0.8511
+          }
+        }
+      }
+    },
+    "FullFrame_MultiModel_WBF_1280": {
+      "test_hard": {
+        "all_scale_strict": {
+          "mAP50": 0.7678,
+          "mAP50_95": 0.4043,
+          "Precision": 0.7792,
+          "Recall": 0.7073,
+          "AP_small_50": 0.6735,
+          "Night_mAP50": 0.7383,
+          "per_class_AP50": {
+            "person": 0.7554,
+            "vehicle": 0.8447,
+            "traffic light": 0.7246,
+            "traffic sign": 0.7466
+          },
+          "per_class_AP50_95": {
+            "person": 0.4114,
+            "vehicle": 0.5235,
+            "traffic light": 0.2771,
+            "traffic sign": 0.4052
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.8359,
+          "mAP50_95": 0.4724,
+          "Night_mAP50": 0.7799,
+          "per_class_AP50": {
+            "person": 0.8052,
+            "vehicle": 0.8925,
+            "traffic light": 0.8264,
+            "traffic sign": 0.8194
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8625,
+          "mAP50_95": 0.5233,
+          "per_class_AP50": {
+            "person": 0.8134,
+            "vehicle": 0.9418,
+            "traffic light": 0.8687,
+            "traffic sign": 0.826
+          }
+        }
+      },
+      "test_normal": {
+        "all_scale_strict": {
+          "mAP50": 0.8081,
+          "mAP50_95": 0.4858,
+          "Precision": 0.8012,
+          "Recall": 0.7504,
+          "AP_small_50": 0.6835,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.798,
+            "vehicle": 0.9135,
+            "traffic light": 0.7546,
+            "traffic sign": 0.766
+          },
+          "per_class_AP50_95": {
+            "person": 0.4887,
+            "vehicle": 0.6453,
+            "traffic light": 0.3586,
+            "traffic sign": 0.4506
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.8589,
+          "mAP50_95": 0.5419,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.8218,
+            "vehicle": 0.9382,
+            "traffic light": 0.8416,
+            "traffic sign": 0.834
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8837,
+          "mAP50_95": 0.5851,
+          "per_class_AP50": {
+            "person": 0.833,
+            "vehicle": 0.9602,
+            "traffic light": 0.8795,
+            "traffic sign": 0.8623
+          }
+        }
+      }
+    },
+    "Horizon_SAHI_ClassAware_WBF_1280": {
+      "test_hard": {
+        "all_scale_strict": {
+          "mAP50": 0.7773,
+          "mAP50_95": 0.4116,
+          "Precision": 0.7762,
+          "Recall": 0.7139,
+          "AP_small_50": 0.6862,
+          "Night_mAP50": 0.7424,
+          "per_class_AP50": {
+            "person": 0.7701,
+            "vehicle": 0.8545,
+            "traffic light": 0.7298,
+            "traffic sign": 0.755
+          },
+          "per_class_AP50_95": {
+            "person": 0.422,
+            "vehicle": 0.531,
+            "traffic light": 0.2817,
+            "traffic sign": 0.4116
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.841,
+          "mAP50_95": 0.4761,
+          "Night_mAP50": 0.7828,
+          "per_class_AP50": {
+            "person": 0.8161,
+            "vehicle": 0.8964,
+            "traffic light": 0.8276,
+            "traffic sign": 0.8238
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8651,
+          "mAP50_95": 0.5254,
+          "per_class_AP50": {
+            "person": 0.8234,
+            "vehicle": 0.9431,
+            "traffic light": 0.8684,
+            "traffic sign": 0.8254
+          }
+        }
+      },
+      "test_normal": {
+        "all_scale_strict": {
+          "mAP50": 0.815,
+          "mAP50_95": 0.4905,
+          "Precision": 0.8143,
+          "Recall": 0.7449,
+          "AP_small_50": 0.6948,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.8063,
+            "vehicle": 0.9157,
+            "traffic light": 0.7645,
+            "traffic sign": 0.7737
+          },
+          "per_class_AP50_95": {
+            "person": 0.4955,
+            "vehicle": 0.6476,
+            "traffic light": 0.3632,
+            "traffic sign": 0.4556
+          }
+        },
+        "actionable_adas_16px": {
+          "mAP50": 0.863,
+          "mAP50_95": 0.544,
+          "Night_mAP50": 0.0,
+          "per_class_AP50": {
+            "person": 0.8273,
+            "vehicle": 0.9395,
+            "traffic light": 0.8478,
+            "traffic sign": 0.8376
+          }
+        },
+        "kitti_moderate_25px": {
+          "mAP50": 0.8868,
+          "mAP50_95": 0.5864,
+          "per_class_AP50": {
+            "person": 0.8386,
+            "vehicle": 0.9607,
+            "traffic light": 0.8858,
+            "traffic sign": 0.8622
+          }
+        }
+      }
+    }
+  }
+}

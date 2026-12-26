@@ -2,7 +2,7 @@
 
 # 🚘 Visual Traffic Perception System for Autonomous Driving
 
-**Surpassing `>80%` `mAP@50` (`80.73%` All-Scale · `85.88%` Normal / `83.55%` Hard ADAS Zone · `88.31%` KITTI Moderate at Full-HD `1280px`) via `YOLO26m + WBF Ensemble`, 11-Round Shuffled Hard-Mining (`22k` $\rightarrow$ `2k` Vault) & Zero-NMS ONNX (`Python` · `Java 21–26`)**
+**Reaching `81.50%` All-Scale (`77.73%` Hard) · `86.30%` Normal / `84.10%` Hard ADAS Zone · `88.68%` KITTI Moderate `mAP@50` at Full-HD `1280px` via `YOLO26m-v2 + Horizon-Band SAHI & Class-Aware WBF`, 11-Round Shuffled Hard-Mining (`22k` $\rightarrow$ `2k` Vault) & Zero-NMS ONNX (`Python` · `Java 21–26`)**
 
 [**🇬🇧 English**](README.md) · [**🇻🇳 Tiếng Việt**](README_VI.md) · [**📊 Benchmarks**](#-quantitative-benchmarks) · [**⚡ Quickstart**](#-quickstart) · [**📦 Pretrained Weights**](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/releases)
 
@@ -17,7 +17,7 @@
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Side-by-side dashcam perception demo comparing Baseline M0 vs Continual Champion in rain, night glare, dense intersections, and native Java ONNX Runtime">
 
-*Real dashcam perception on frozen **BDD100K Test-Hard & Test-Normal** suites: surging from **Baseline `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** $\rightarrow$ **`55.60%` / `60.13%` (Full 10-Class Day-11 Champion)** $\rightarrow$ **`67.28%` / `72.63%` (6-Class Core, `98.92%` traffic)** $\rightarrow$ **`74.96%` / `79.28%` (Single `YOLO26m-1280`)** $\rightarrow$ **`80.73%` All-Scale / `85.88%` Normal (`83.55%` Hard) ADAS Zone / `88.31%` KITTI Moderate (`YOLO26m + YOLO26s WBF Ensemble @ 1280px`)** on a single **8 GB consumer GPU**.*
+*Real dashcam perception on frozen **BDD100K Test-Hard & Test-Normal** suites: surging from **Baseline `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** $\rightarrow$ **`55.60%` / `60.13%` (Full 10-Class Day-11 Champion)** $\rightarrow$ **`67.28%` / `72.63%` (6-Class Core, `98.92%` traffic)** $\rightarrow$ **`75.32%` / `79.44%` (Single `YOLO26m-v2 1280px`)** $\rightarrow$ **`81.50%` Normal (`77.73%` Hard) All-Scale · `86.30%` Normal (`84.10%` Hard) ADAS Zone · `88.68%` Normal (`86.51%` Hard) KITTI Moderate (`YOLO26m-v2 + Horizon-Band SAHI 2.78× & Class-Aware WBF @ 1280px`)** on a single **8 GB consumer GPU**.*
 
 </div>
 
@@ -33,7 +33,7 @@ This repository provides a **complete, reproducible 5-stage Data-Centric AI + Co
 2. **Noise-Aware Hard-Example Mining & CVAT QC**: Combines VRU-weighted false-negative hardness scoring (`2.5×` critical weight) with FP ceiling clamping to avoid BDD100K missing-label traps—recovering **137 genuine unlabelled traffic objects** in the top-200 CVAT QC audit.
 3. **Zero Catastrophic Forgetting**: Eliminates classification-head warmup shock (`optimizer="MuSGD"`, `warmup_bias_lr=0.0`, `lr0=1e-3`, `close_mosaic=8`) paired with a **3-Tier Dynamic Experience Replay Buffer**, pushing daytime `Test-Normal mAP@50` past **`60.13%` (`+10.73%`)** alongside hard-domain gains.
 4. **Shuffled Tournament Hard-Mining Flywheel (`22,000` $\rightarrow$ `2,000` Holdout Vault)**: Automates 11 continual evolution rounds (`Rare-Tail` $\rightarrow$ `960px Hi-Res` $\rightarrow$ `3-Phase Shuffled Tournament Mining` with cross-batch borderline re-mixing, `Auto Missing-Label Noise Guard`, Val Promotion Gate, and `Model Soup` finale), sealing the final untouched **`2,000` images** in [holdout_2000_vault.json](artifacts_m35/daily_registry/holdout_2000_vault.json).
-5. **Multi-Tier Production ADAS Taxonomy, `YOLO26m-1280` Backbone Upgrade & WBF Ensemble (`>80%–88.31%` Milestone, `98.92%` Coverage)**: Eliminates `<0.5%` rare-tail gradient noise via a **6-Class Core `960px` profile** (`67.28%` Hard / `72.63%` Normal), unifies four-wheel vehicles (`car + truck + bus` $\rightarrow$ `vehicle`) in a **4-Class AEB/ADAS Full-HD `1280px` profile** (`YOLO26s`: `77.29%` Normal / `73.36%` Hard; **`YOLO26m` `21.9M`: `79.28%` Normal / `74.96%` Hard**), and fuses complementary **`YOLO26m + YOLO26s` predictions via Val-calibrated Weighted Boxes Fusion (`WBF`)** to reach **`80.73%` Test-Normal (`76.69%` Hard) on 100% All-Scale objects**, **`85.88%` Normal / `83.55%` Hard (`84.72%` 2k-image mean) in the Actionable ADAS Braking Zone (`>=16×16 px`)**, and **`88.31%` Normal / `86.21%` Hard under KITTI Moderate (`>=25 px`)**.
+5. **Multi-Tier Production ADAS Taxonomy, `YOLO26m-v2 1280px` Stage-C Model Soup & `Horizon-Band SAHI + Class-Aware WBF` (`81.50%–88.68%` Milestone, `98.92%` Coverage)**: Eliminates `<0.5%` rare-tail gradient noise via a **6-Class Core `960px` profile** (`67.28%` Hard / `72.63%` Normal), unifies four-wheel vehicles (`car + truck + bus` $\rightarrow$ `vehicle`) in a **4-Class AEB/ADAS Full-HD `1280px` profile** (`YOLO26s`: `77.29%` Normal / `73.36%` Hard; **`YOLO26m-v2` `21.9M` Stage-C Model Soup: `79.44%` Normal / `75.32%` Hard**), and combines **`2.78×` Horizon-Band SAHI slicing** with Val-calibrated **Class-Aware Visibility-Normalized `WBF`** to reach **`81.50%` Test-Normal (`77.73%` Hard) on 100% All-Scale objects**, **`86.30%` Normal / `84.10%` Hard (`85.20%` 2k-image mean) in the Actionable ADAS Braking Zone (`>=16×16 px`)**, and **`88.68%` Normal / `86.51%` Hard (`96.07%` `vehicle`) under KITTI Moderate (`>=25 px`)**.
 6. **Cross-Language Zero-NMS Production Deployment**: Exports end-to-end ONNX graphs (`YOLO26m` & `YOLO26s` `4-class 1280px`, `6-class 960px`, and `10-class 960px/640px`) deployed natively in both an **interactive 5-step Streamlit web suite** and a **standalone pure Java (`Swing + Microsoft ONNX Runtime`) desktop/CLI engine** with automatic resolution and taxonomy detection.
 
 ---
@@ -124,6 +124,23 @@ To surpass the **`>80%` `mAP@50`** bar without touching test splits during calib
   <img src="artifacts_m35/reports/milestone80_yolo26m_wbf_kitti_chart.png" width="96%" alt="Surpassing the >80% Milestone via YOLO26m-1280 + WBF Ensemble & Actionable ADAS / KITTI Zones">
 </p>
 
+### 6. Pushing Toward the Dataset Ceiling: Stage-C `YOLO26m-v2` + `Horizon-Band SAHI (2.78×)` & `Class-Aware Visibility WBF`
+
+To directly target the remaining small distant `traffic light`, `traffic sign`, and `person` bottleneck along the dashcam horizon, we trained **Stage C (`YOLO26m-v2 1280px`, `mosaic=0.0`)** on `2,400` unseen small-signal/night frames + `800` Replay frames + `1,000` native `16:9` Horizon Zoom Crops (`768×432`, blended via `Val Model-Soup Gate`: `0.55 StageC + 0.45 StageB`), and paired full-frame inference with **2 overlapping `768×432` Horizon-Band SAHI tiles (`2.78×` pixel area, `Internal Cut-Boundary Guard`)** fused via **Val-calibrated Class-Aware Visibility-Normalized `WBF`**:
+
+| Stage-C & Horizon-SAHI Configuration (`Frozen 1k Hard / 1k Normal`) | Eval Standard | Test-Hard `mAP@50` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | Combined 2k Mean | Per-Class Normal `AP@50` (`veh` / `pers` / `sign` / `light`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Champion_yolo26m_4class_1280` (`v2` Single-Pass)** | `All-Scale (100% Boxes)` | `74.53%` | `71.69%` | `65.98%` | `78.66%` | `76.59%` | `89.5%` / `78.0%` / `74.2%` / `73.0%` |
+| **`Champion_yolo26m_4class_1280` (`v2` + TTA)** | `All-Scale (100% Boxes)` | `75.32%` | `72.40%` | `66.22%` | `79.44%` | `77.38%` | `90.5%` / `79.3%` / `75.2%` / `72.8%` |
+| **`Horizon-Band SAHI 2.78× + Class-Aware WBF`** 🏆 | **`All-Scale (100% Boxes)`** | **`77.73%`** *(+1.04%)* | **`74.24%`** | **`68.62%`** | **`81.50%`** ✅ | **`79.61%`** | **`91.6%` / `80.6%` / `77.4%` / `76.5%`** |
+| **Single `YOLO26m-v2 1280px` (ADAS Braking Zone)** | `Area >= 16×16 px` | **`82.65%`** ✅ | `76.55%` | — | **`84.97%`** ✅ | **`83.81%`** ✅ | `93.2%` / `82.1%` / `82.3%` / `82.4%` |
+| **`Horizon-Band SAHI + WBF` (ADAS Braking Zone)** 🏆 | **`Area >= 16×16 px`** | **`84.10%`** ✅ | **`78.28%`** | — | **`86.30%`** ✅ | **`85.20%`** ✅ | **`94.0%` / `82.7%` / `83.8%` / `84.8%`** *(All 4 >81.6%!)* |
+| **`Horizon-Band SAHI + WBF` (KITTI Moderate)** 🏆 | **`Height >= 25 px`** | **`86.51%`** ✅ | — | — | **`88.68%`** ✅ | **`87.60%`** ✅ | **`96.1%` / `83.9%` / `86.2%` / `88.6%`** |
+
+<p align="center">
+  <img src="artifacts_m35/reports/milestone90_stagec_sahi_wbf_chart.png" width="96%" alt="Stage C YOLO26m-v2 + Horizon-Band SAHI 2.78x & Class-Aware Visibility WBF Benchmark">
+</p>
+
 <details>
 <summary><b>🔍 View Baseline M0 Failure Diagnosis & CVAT Missing-Label Noise Audit</b></summary>
 <br>
@@ -187,9 +204,9 @@ java -cp "out_java:lib/*" m35.M35TrafficVisionApp --cli
 ```python
 from ultralytics import YOLO
 
-# Option A: Flagship YOLO26m (21.9M) 4-Class Full-HD 1280px Champion
-# Single-model: 79.28% Normal / 74.96% Hard (All-Scale) | 84.74% Normal / 82.33% Hard (ADAS >=16x16px)
-# Paired with Champion_4class_adas_1280.pt via WBF Ensemble -> 80.73% All-Scale | 85.88% ADAS | 88.31% KITTI
+# Option A: Flagship YOLO26m-v2 (21.9M Stage-C Model Soup) 4-Class Full-HD 1280px Champion
+# Single-model: 79.44% Normal / 75.32% Hard (All-Scale) | 84.97% Normal / 82.65% Hard (ADAS >=16x16px)
+# Paired with Horizon-Band SAHI 2.78x + Class-Aware WBF -> 81.50% All-Scale | 86.30% ADAS | 88.68% KITTI
 model = YOLO("checkpoints/Champion_yolo26m_4class_1280.pt")
 results = model.predict("dashcam_night_rain.jpg", imgsz=1280, conf=0.25)
 
@@ -237,6 +254,7 @@ autonomous-driving-perception-ai/
 │   ├── step_6class_core_experiment.py  # Surgical 10->6 class pruning & Model Soup 960px optimization
 │   ├── step_4class_adas_1280_experiment.py # 4-Class AEB/ADAS fusion & Full-HD 1280px (>75% milestone)
 │   ├── step_milestone80_yolo26m_wbf_kitti.py # YOLO26m-1280 (21.9M) + WBF Ensemble & ADAS/KITTI (>80%-88.31%)
+│   ├── step_milestone90_stagec_horizon_sahi_wbf.py # Stage-C YOLO26m-v2 + Horizon-Band SAHI 2.78x & Class-Aware WBF (81.50%-88.68%)
 │   ├── step1_prepare_bdd100k.py        # Parallel ingestion, quality filter & SHA-256 split audit
 │   ├── step2_train_m0.py               # Baseline M0 training & BEFORE benchmark
 │   ├── step3_hard_mining_qc.py         # Stratified hardness scoring & CVAT 1.1 XML noise QC
@@ -260,7 +278,7 @@ If you find this benchmark protocol, continual hard-mining pipeline, or Java/Pyt
 ```bibtex
 @software{do2026autonomous_perception,
   author       = {Do, Thanh Dat},
-  title        = {Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, YOLO26m + WBF Multi-Tier ADAS Optimization (>80%-88.31% mAP@50 at Full-HD 1280px) and End-to-End ONNX Deployment},
+  title        = {Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, YOLO26m-v2 + Horizon-Band SAHI & Class-Aware WBF Optimization (81.50%-88.68% mAP@50 at Full-HD 1280px) and End-to-End ONNX Deployment},
   year         = {2026},
   version      = {1.0.0},
   publisher    = {GitHub},
