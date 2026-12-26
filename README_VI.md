@@ -3,6 +3,8 @@
 # 🚘 Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành
 ### *Visual Traffic Perception System for Autonomous Driving*
 
+**Vượt Mốc `>80%` `mAP@50` (`80.73%` All-Scale · `85.88%` Normal / `83.55%` Hard Vùng ADAS · `88.31%` KITTI Moderate tại Full-HD `1280px`) với `YOLO26m + WBF Ensemble`, Xáo Trộn Săn Ca Khó 11 Vòng (`22k` $\rightarrow$ `2k` Vault) & Zero-NMS ONNX (`Python` · `Java 21–26`)**
+
 [**🇬🇧 English**](README.md) · [**🇻🇳 Tiếng Việt**](README_VI.md) · [**📊 Bảng Thực Nghiệm**](#-kết-quả-thực-nghiệm-định-lượng) · [**⚡ Khởi Chạy Nhanh**](#-hướng-dẫn-cài-đặt--khởi-chạy-nhanh) · [**📦 Tải Trọng Số Release**](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/releases)
 
 [![CI](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/hoalandodat-png/autonomous-driving-perception-ai/actions/workflows/ci.yml)
@@ -144,7 +146,7 @@ python -m venv .venv
 
 ### 3. Chạy Phần mềm Desktop / CLI bằng Java Thuần + ONNX Runtime (`Java 21–26`)
 ```powershell
-# Mở cửa sổ giao diện Desktop so sánh trực tiếp M0 (640px) vs Champion (960px):
+# Mở cửa sổ giao diện Desktop so sánh trực tiếp M0 (640px) vs Champion YOLO26m/YOLO26s (1280px):
 .\run_java_demo.bat
 
 # Hoặc kiểm thử nhanh trên dòng lệnh Terminal:
@@ -161,7 +163,7 @@ java "-Dfile.encoding=UTF-8" "-Dsun.stdout.encoding=UTF-8" "-Dsun.stderr.encodin
 ## 📚 Tài Liệu Kỹ Thuật Chi Tiết Bằng Tiếng Việt Trong Kho
 - [BAO_CAO_DE_TAI_5_BUOC.md](BAO_CAO_DE_TAI_5_BUOC.md) — Báo cáo tổng kết toàn diện phương pháp luận & thực nghiệm theo mạch 5 bước.
 - [GIAI_THICH_CHI_TIET_MA_NGUON.md](GIAI_THICH_CHI_TIET_MA_NGUON.md) — Giải thích chi tiết kiến trúc và từng mô-đun mã nguồn Python & Java.
-- [XEM_NOI_DUNG_MODEL_PT.md](XEM_NOI_DUNG_MODEL_PT.md) — Giải mã cấu trúc 24 tầng mạng `YOLO26s` và đầu ra kép không cần NMS.
+- [XEM_NOI_DUNG_MODEL_PT.md](XEM_NOI_DUNG_MODEL_PT.md) — Giải mã cấu trúc toàn bộ trọng số `.pt` và bảng tầng mạng `YOLO26m` (`21.9M`) & `YOLO26s` (`9.5M`) đầu ra kép không cần NMS.
 - [plan-v3.md](plan-v3.md) — Đặc tả thiết kế kỹ thuật chuẩn hóa cho Pipeline thực nghiệm.
 
 ---

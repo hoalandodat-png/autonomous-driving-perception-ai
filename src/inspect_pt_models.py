@@ -39,8 +39,9 @@ def main() -> None:
         total_params = sum(p.numel() for p in model_obj.parameters()) if model_obj is not None else 0
         dtype_str = str(next(model_obj.parameters()).dtype) if model_obj is not None else "N/A"
 
+        rel_path = pt_path.relative_to(ROOT_DIR).as_posix()
         lines.append(f"---\n\n## 📦 File: `{pt_path.name}`")
-        lines.append(f"- **Đường dẫn**: `{pt_path}`")
+        lines.append(f"- **Đường dẫn**: `{rel_path}`")
         lines.append(f"- **Dung lượng**: `{pt_path.stat().st_size / (1024*1024):.2f} MB`")
         lines.append(f"- **Ngày lưu**: `{date_str}`")
         lines.append(f"- **Tổng số tham số (Parameters)**: `{total_params:,}` (`{dtype_str}`)")
@@ -55,13 +56,15 @@ def main() -> None:
             )
         lines.append("")
 
-    # Liệt kê chi tiết từng tầng (Layer-by-Layer) của kiến trúc mạng YOLO26s
-    ref_pt = ROOT_DIR / "checkpoints" / "M2_hard_replay_best.pt"
-    if not ref_pt.exists():
-        ref_pt = ROOT_DIR / "yolo26s.pt"
-    if ref_pt.exists():
+    # Liệt kê chi tiết từng tầng (Layer-by-Layer) của cả 2 kiến trúc mạng YOLO26m (21.9M) và YOLO26s (9.5M)
+    for arch_label, ref_pt in [
+        ("YOLO26m — Flagship 4-Class Full-HD 1280px", ROOT_DIR / "checkpoints" / "Champion_yolo26m_4class_1280.pt"),
+        ("YOLO26s — Lightweight Multi-Tier Backbone", ROOT_DIR / "checkpoints" / "Champion_4class_adas_1280.pt"),
+    ]:
+        if not ref_pt.exists():
+            continue
         y = YOLO(str(ref_pt))
-        lines.append("---\n\n## 🧠 Bảng Kiến trúc Chi tiết Từng Tầng (Layer-by-Layer Architecture — `YOLO26s`)\n")
+        lines.append(f"---\n\n## 🧠 Bảng Kiến trúc Chi tiết Từng Tầng (`{arch_label}`)\n")
         lines.append("| Layer # | Tên Module | Số lượng Tham số | Cấu hình Đầu vào / Kênh |")
         lines.append("| :---: | :--- | ---: | :--- |")
         for idx, m in enumerate(y.model.model):
@@ -69,6 +72,7 @@ def main() -> None:
             m_type = m.__class__.__name__
             args_info = getattr(m, "f", "")
             lines.append(f"| `{idx}` | `{m_type}` | `{p_cnt:,}` | `from={args_info}` |")
+        lines.append("")
 
     out_md = ROOT_DIR / "XEM_NOI_DUNG_MODEL_PT.md"
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")

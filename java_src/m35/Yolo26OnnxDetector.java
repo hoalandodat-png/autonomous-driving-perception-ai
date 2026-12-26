@@ -21,9 +21,10 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Bộ suy luận YOLO26s bằng Java thuần + Microsoft ONNX Runtime.
- * Thực hiện chuẩn Letterbox 640x640 (giữ nguyên tỉ lệ khung hình 16:9 của BDD100K)
- * và giải mã trực tiếp tensor đầu ra sang tọa độ ảnh gốc.
+ * Bộ suy luận YOLO26m / YOLO26s bằng Java thuần + Microsoft ONNX Runtime.
+ * Tự động nhận diện độ phân giải đầu vào (640x640, 960x960 hoặc Full-HD 1280x1280)
+ * và sơ đồ danh mục lớp (4-class ADAS, 6-class Core hoặc 10-class BDD100K),
+ * thực hiện chuẩn Letterbox giữ nguyên tỉ lệ 16:9 và giải mã trực tiếp sang tọa độ ảnh gốc.
  */
 public class Yolo26OnnxDetector implements AutoCloseable {
 
@@ -70,7 +71,7 @@ public class Yolo26OnnxDetector implements AutoCloseable {
 
     /**
      * Khởi tạo phiên làm việc ONNX Runtime từ đường dẫn tệp mô hình (.onnx).
-     * Tự động nhận diện độ phân giải đầu vào của mô hình (640x640 hoặc 960x960).
+     * Tự động nhận diện độ phân giải đầu vào của mô hình (640x640, 960x960 hoặc 1280x1280).
      */
     public Yolo26OnnxDetector(Path onnxModelPath) throws OrtException {
         this.env = OrtEnvironment.getEnvironment();

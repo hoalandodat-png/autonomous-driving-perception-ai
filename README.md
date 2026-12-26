@@ -243,7 +243,7 @@ autonomous-driving-perception-ai/
 │   ├── step4_finetune_ablation.py      # Controlled ablation (MuSGD, warmup_bias_lr=0.0, Replay)
 │   ├── step5_evaluate_and_report.py    # Frozen test-suite evaluation & visual error analysis
 │   └── step_extra_diagnostics_and_onnx.py # Failure mode diagnostics & end-to-end ONNX export
-├── checkpoints/                        # Pretrained .pt & .onnx weights (4-Class 1280px, 6-Class 960px, 10-Class & M0)
+├── checkpoints/                        # Pretrained .pt & .onnx weights (YOLO26m/YOLO26s 4-Class 1280px, 6-Class 960px, 10-Class & M0)
 ├── artifacts_m35/                      # Evaluation JSONs, CSV logs, plots & CVAT Top-200 XML
 ├── data/                               # Portable Ultralytics YAML configs & SHA-256 split manifests
 ├── .github/workflows/ci.yml            # Automated Python 3.12 + Java ONNX CI verification
@@ -260,7 +260,7 @@ If you find this benchmark protocol, continual hard-mining pipeline, or Java/Pyt
 ```bibtex
 @software{do2026autonomous_perception,
   author       = {Do, Thanh Dat},
-  title        = {Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, Multi-Tier ADAS Taxonomy Optimization and Full-HD End-to-End ONNX Deployment},
+  title        = {Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, YOLO26m + WBF Multi-Tier ADAS Optimization (>80%-88.31% mAP@50 at Full-HD 1280px) and End-to-End ONNX Deployment},
   year         = {2026},
   version      = {1.0.0},
   publisher    = {GitHub},

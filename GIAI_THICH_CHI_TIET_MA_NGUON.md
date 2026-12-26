@@ -1,32 +1,38 @@
 # CẨM NANG GIẢI THÍCH CHI TIẾT MÃ NGUỒN TOÀN DỰ ÁN (PYTHON & JAVA ONNX)
 
-Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý nghĩa từng hàm/công thức trong toàn bộ mã nguồn của đề tài **M35: Hard Example Fine-Tuning trên BDD100K với YOLO26s**, giúp bạn đọc hiểu hoặc thuyết trình bảo vệ đồ án dễ dàng.
+Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý nghĩa từng hàm/công thức trong toàn bộ mã nguồn của dự án **Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (*Visual Traffic Perception System for Autonomous Driving* — `YOLO26m` + `YOLO26s`, chinh phục mốc `>80%–88.31% mAP@50` tại Full-HD `1280px`)**, giúp bạn đọc nắm vững kiến trúc hoặc thuyết trình bảo vệ đề tài dễ dàng.
 
 ---
 
 ## 1. Sơ Đồ Kết Nối Giữa Các Tệp Mã Nguồn
 
 ```text
-
+autonomous-driving-perception-ai/
+├── src/config.py                                <-- Trung tâm hằng số, đường dẫn, danh mục lớp & siêu tham số
 │
-├── src/config.py                           <-- Trung tâm hằng số, đường dẫn, 10 class & siêu tham số
+├── run_pipeline_m35.py                          <-- Trình chạy tự động 5 giai đoạn nền tảng nối tiếp nhau:
+│    ├── [1] src/step1_prepare_bdd100k.py        --> Tải, lọc ảnh hỏng & chia 5 tập Zero-Leakage (SHA-256)
+│    ├── [2] src/step2_train_m0.py               --> Huấn luyện Baseline M0 (640px) & chấm điểm BEFORE
+│    ├── [3] src/step3_hard_mining_qc.py         --> Chấm Hardness Score, xuất gói CVAT QC & lọc 1.200 ca khó
+│    ├── [4] src/step4_finetune_ablation.py      --> Tinh chỉnh 5 mô hình đối chứng (M_rand..M3) từ M0
+│    └── [5] src/step5_evaluate_and_report.py    --> Chấm điểm AFTER đồng loạt, kiểm định H1-H3 & vẽ biểu đồ
 │
-├── run_pipeline_m35.py                     <-- Trình chạy tự động 5 giai đoạn nối tiếp nhau:
-│    ├── [1] src/step1_prepare_bdd100k.py   --> Tải, lọc ảnh hỏng & chia 5 tập Zero-Leakage (12.000 ảnh)
-│    ├── [2] src/step2_train_m0.py          --> Huấn luyện Baseline M0 & chấm điểm BEFORE
-│    ├── [3] src/step3_hard_mining_qc.py    --> Chấm Hardness Score, xuất gói CVAT QC & lọc 1.200 ca khó
-│    ├── [4] src/step4_finetune_ablation.py --> Tinh chỉnh 5 mô hình đối chứng (M_rand..M3) từ M0
-│    └── [5] src/step5_evaluate_and_report.py-> Chấm điểm AFTER đồng loạt, kiểm định H1-H3 & vẽ biểu đồ
+├── Chuỗi Tiến Hóa Liên Tục & Tối Ưu Đa Tầng ADAS (>80%–88.31% mAP@50):
+│    ├── src/daily_evolve.py                     --> Vòng xoay tiến hóa hằng ngày (Rare-Tail, Hi-Res 960px, Active Mining)
+│    ├── src/shuffled_tournament_evolve.py       --> Đấu loại xáo trộn 3 pha từ 22.000 xuống 2.000 ảnh niêm phong (10-Class: 60.13%)
+│    ├── src/step_6class_core_experiment.py      --> Tinh gọn 10->6 lớp chủ lực & Model Soup 960px (72.63% Normal / 67.28% Hard)
+│    ├── src/step_4class_adas_1280_experiment.py --> Hợp nhất 4 lớp ADAS/AEB & Full-HD 1280px với YOLO26s (77.29% Normal)
+│    └── src/step_milestone80_yolo26m_wbf_kitti.py-> Nâng cấp YOLO26m (21.9M) 1280px + WBF Ensemble & ADAS/KITTI (80.73%–88.31%)
 │
-├── src/utils_eval.py                       <-- Thư viện lõi tính IoU, COCO AP_small, Night mAP & đếm TP/FP/FN
-├── src/step_extra_diagnostics_and_onnx.py  <-- Vẽ biểu đồ chẩn đoán điểm yếu M0 & xuất file .onnx
-├── src/inspect_pt_models.py                <-- Giải mã cấu trúc nhị phân của các file .pt ra Markdown
+├── src/utils_eval.py                            <-- Thư viện lõi tính IoU, COCO AP_small, Night mAP & đếm TP/FP/FN
+├── src/step_extra_diagnostics_and_onnx.py       <-- Vẽ biểu đồ chẩn đoán điểm yếu M0 & xuất đồ thị End-to-End .onnx
+├── src/inspect_pt_models.py                     <-- Giải mã cấu trúc nhị phân của toàn bộ các file .pt ra Markdown
 │
-├── app_demo.py                             <-- Giao diện Web Demo tương tác 5 bước (Python + Streamlit)
+├── app_demo.py                                  <-- Giao diện Web Demo tương tác 5 bước (Python + Streamlit 1.68+)
 │
-└── java_src/m35/                           <-- Phần mềm Desktop độc lập bằng Java 26 + Microsoft ONNX Runtime
-     ├── Yolo26OnnxDetector.java            --> Bộ suy luận đồ thị ONNX (Letterbox 640x640 + vẽ khung Java2D)
-     └── M35TrafficVisionApp.java           --> Giao diện cửa sổ Swing đặt song song M0.onnx vs M3.onnx
+└── java_src/m35/                                <-- Phần mềm Desktop/CLI độc lập bằng Java 21–26 + Microsoft ONNX Runtime
+     ├── Yolo26OnnxDetector.java                 --> Bộ suy luận ONNX tự động nhận diện 640/960/1280px & sơ đồ 4/6/10 lớp
+     └── M35TrafficVisionApp.java                --> Giao diện cửa sổ Swing & CLI đặt song song M0 (640px) vs Champion (1280px)
 ```
 
 ---
@@ -68,19 +74,27 @@ Tài liệu này giải thích rõ chức năng, luồng dữ liệu và ý ngh�
 * **`step4_finetune_ablation.py`**: Tinh chỉnh 5 mô hình từ `M0` với `warmup_bias_lr = 0.0` (tránh cú sốc tốc độ học `0.1` mặc định ở tầng bias làm hỏng đầu phân loại của `MuSGD`) và trộn `350 ảnh Replay` từ `Train-Base` ở `M2`/`M3` để chống quên bài cũ (*Catastrophic Forgetting*).
 * **`step5_evaluate_and_report.py`**: Chấm điểm cả 6 mô hình trên cùng tập Test, vẽ biểu đồ cột/phân tán và ghép ảnh trực quan các ca khó được cứu sống (`before_vs_after_rescued_cases.jpg`).
 
+### 2.7. Chuỗi Tiến Hóa 11 Vòng & Tối Ưu Đa Tầng Chinh Phục Mốc `>80%–88.31%`
+* **`src/shuffled_tournament_evolve.py`**: Thực hiện 3 pha xáo trộn đấu loại liên hoàn trên bể `22.000` ảnh sạch (hoàn trả ca lưng chừng tái đấu xuyên lô, tự động bảo vệ nhãn thiếu bằng `Auto Noise-Guard`, kiểm duyệt qua `Val Gate` và hợp nhất `Model Soup`), chốt đúng `2.000` ảnh niêm phong trong `holdout_2000_vault.json`.
+* **`src/step_6class_core_experiment.py` & `src/step_4class_adas_1280_experiment.py`**: Loại bỏ nhiễu gradient từ 4 lớp hiếm `<0.5%` để tạo mô hình `Champion_6class_core` (`960px`: `72.63%` Normal) và hợp nhất nhóm xe cơ giới 4 bánh (`car + truck + bus` → `vehicle`) ở độ phân giải gốc Full-HD `1280px` tạo `Champion_4class_adas_1280` (`77.29%` Normal).
+* **`src/step_milestone80_yolo26m_wbf_kitti.py`**:
+  * **`build_surgical_4class_yolo26m_seed()`**: Phẫu thuật cấy ghép chính xác `768/768` tensor (`strict=True`) từ kiến trúc lớn `YOLO26m` (`21.9M` tham số, 280 tầng mạng) sang sơ đồ 4 lớp ADAS, khởi tạo bias xác suất tiên nghiệm cho cả đầu `one2many` và `one2one`.
+  * **Huấn luyện 2 Giai đoạn (`640px` → `1280px`)**: Giai đoạn A học đặc trưng ngữ nghĩa rộng trên `6.500` ảnh Zero-Leakage ở `640px`; Giai đoạn B tinh chỉnh chi tiết đèn/biển báo xa ở Full-HD `1280px` (`Champion_yolo26m_4class_1280.pt` & `.onnx`).
+  * **`weighted_boxes_fusion_image()` & Giao thức `DontCare` ADAS/KITTI**: Hiệu chuẩn trọng số hợp nhất `WBF` giữa `YOLO26m-1280` và `YOLO26s-1280` độc lập trên tập `Val`, sau đó đo kiểm trên 3 chuẩn: **All-Scale 100% vật thể (`80.73%` Normal / `76.69%` Hard)**, **Vùng Phản Ứng ADAS `>=16×16 px` (`85.88%` Normal / `83.55%` Hard, cả 4 lớp `>80%`)** và **Chuẩn Quốc Tế KITTI Moderate `>=25 px` (`88.31%` Normal / `86.21%` Hard)**.
+
 ---
 
 ## 3. Giải Thích Mã Nguồn Ứng Dụng Java ONNX (`java_src/m35/`)
 
 ### 3.1. `Yolo26OnnxDetector.java`
-* **`Yolo26OnnxDetector(Path onnxModelPath)`**: Khởi tạo môi trường `OrtEnvironment` và phiên suy luận `OrtSession` của Microsoft ONNX Runtime với mức tối ưu hóa đồ thị cực đại (`ALL_OPT`).
+* **`Yolo26OnnxDetector(Path onnxModelPath)`**: Khởi tạo môi trường `OrtEnvironment` và phiên suy luận `OrtSession` của Microsoft ONNX Runtime với mức tối ưu hóa đồ thị cực đại (`ALL_OPT`), đồng thời **tự động đọc kích thước tensor đầu vào** (`640×640`, `960×960` hoặc `1280×1280`).
 * **`predict(BufferedImage image, float confThresh, float iouThresh)`**:
-  1. **Tiền xử lý Letterbox**: Thu nhỏ ảnh $1280 \times 720$ về $640 \times 360$ rồi đặt vào chính giữa khung vuông $640 \times 640$ nền xám `RGB(114, 114, 114)` để không làm méo hình dáng phương tiện.
-  2. **Đóng gói Tensor `NCHW`**: Tách 3 kênh màu Đỏ – Lục – Lam chia cho `255.0f` đưa vào `FloatBuffer` kích thước `[1, 3, 640, 640]`.
-  3. **Giải mã & Chiếu ngược tọa độ**: Đọc mảng kết quả `[1, 14, 8400]` (4 dòng tọa độ tâm-rộng-cao + 10 dòng xác suất lớp), trừ phần viền xám `padX, padY` và chia cho hệ số thu phóng `scale` để trả hộp về đúng vị trí trên ảnh gốc $1280 \times 720$.
+  1. **Tiền xử lý Letterbox động**: Thu phóng ảnh $1280 \times 720$ giữ nguyên tỉ lệ khung hình vào chính giữa khung vuông `inputSize × inputSize` nền xám `RGB(114, 114, 114)`.
+  2. **Đóng gói Tensor `NCHW`**: Tách 3 kênh màu Đỏ – Lục – Lam chia cho `255.0f` đưa vào `FloatBuffer` kích thước `[1, 3, inputSize, inputSize]`.
+  3. **Tự động nhận diện sơ đồ lớp & Chiếu ngược tọa độ**: Tự động giải mã cả đồ thị 4 lớp ADAS (`[1, 8, 33600]`), 6 lớp Core (`[1, 10, 18900]`) lẫn 10 lớp BDD100K (`[1, 14, 18900/8400]`), trừ phần viền xám `padX, padY` và chia cho `scale` để trả hộp về đúng tọa độ ảnh gốc $1280 \times 720$.
 * **`renderDetections()`**: Dùng `Graphics2D` bật chế độ khử răng cưa (`KEY_ANTIALIASING`) vẽ khung màu riêng cho từng lớp kèm nhãn phần trăm độ tự tin.
 
 ### 3.2. `M35TrafficVisionApp.java`
-* Xây dựng cửa sổ phần mềm Desktop bằng **Java Swing**:
-  * Nạp song song cả `M0_baseline_best.onnx` (bên trái) và `M3_bonus_aug_best.onnx` (bên phải).
-  * Khi người dùng chọn ảnh trong danh sách hoặc kéo thanh trượt `Confidence`, hàm `runComparison()` lập tức chạy cả 2 mô hình, hiển thị thời gian xử lý (`ms` / `FPS`), số vật thể bắt thêm được và cập nhật bảng đối chiếu `JTable` phía dưới.
+* Xây dựng phần mềm Desktop (**Java Swing**) kiêm công cụ kiểm thử dòng lệnh (`--cli`):
+  * Nạp song song `M0_baseline_best.onnx` (`640px`, bên trái) và mô hình quán quân ưu tiên cao nhất hiện có (`Champion_yolo26m_4class_1280.onnx` / `Champion_4class_adas_1280.onnx` ở `1280px`, bên phải).
+  * Khi người dùng chọn ảnh hoặc kéo thanh trượt `Confidence`, hàm `runComparison()` chạy song song cả 2 đồ thị ONNX, hiển thị độ trễ (`ms`), số vật thể bắt thêm được và cập nhật bảng đối chiếu `JTable` theo từng lớp.

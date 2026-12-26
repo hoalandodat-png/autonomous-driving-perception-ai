@@ -8,11 +8,11 @@ if not exist "lib\onnxruntime-1.20.0.jar" (
 )
 if not exist "out_java" mkdir "out_java"
 echo Dang bien dich ung dung Java ONNX Runtime...
-javac -encoding UTF-8 -cp "lib\*" -d "out_java" java_src\m35\*.java
+javac --release 21 -encoding UTF-8 -cp "lib\*" -d "out_java" java_src\m35\*.java
 if errorlevel 1 (
     echo Loi bien dich Java!
     pause
     exit /b 1
 )
-echo Dang mo giao dien Desktop Java ONNX (So sanh M0 vs M3)...
+echo Dang mo giao dien Desktop Java ONNX (So sanh M0 Baseline 640px vs Champion Full-HD 1280px)...
 java -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 --enable-native-access=ALL-UNNAMED -cp "out_java;lib\*" m35.M35TrafficVisionApp
