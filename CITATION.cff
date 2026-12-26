@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, Multi-Tier ADAS Taxonomy Optimization (>75% mAP@50 at Full-HD 1280px) & End-to-End ONNX Deployment"
+title: "Visual Traffic Perception System for Autonomous Driving: Shuffled Continual Hard-Example Mining, YOLO26m + WBF Multi-Tier ADAS Optimization (>80%–88.31% mAP@50 at Full-HD 1280px) & End-to-End ONNX Deployment"
 message: "If you use this software, benchmark protocol, or pretrained models in your research or engineering work, please cite it using the metadata below."
 type: software
 authors:

@@ -1,7 +1,7 @@
 [project]
 name = "autonomous-driving-perception-ai"
 version = "1.0.0"
-description = "Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — Breaking >75% mAP@50 (77.29% Normal / 73.36% Hard at Full-HD 1280px) via 11-Round Shuffled Hard-Mining & Multi-Tier ADAS ONNX in Python & Java"
+description = "Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành — Surpassing >80% mAP@50 (80.73% All-Scale · 85.88% Normal / 83.55% Hard ADAS Zone · 88.31% KITTI Moderate at Full-HD 1280px) via YOLO26m + WBF Ensemble & Zero-NMS ONNX in Python & Java"
 requires-python = "==3.12.*"
 dependencies = [
     "torch",

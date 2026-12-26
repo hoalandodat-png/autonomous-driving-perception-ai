@@ -77,10 +77,11 @@ public class M35TrafficVisionApp extends JFrame {
         this.rootDir = rootDir;
 
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
+        Path y26mPath = rootDir.resolve("checkpoints").resolve("Champion_yolo26m_4class_1280.onnx");
         Path adas4Path = rootDir.resolve("checkpoints").resolve("Champion_4class_adas_1280.onnx");
         Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
         Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx")));
+        Path m3Path = Files.exists(y26mPath) ? y26mPath : (Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"))));
         this.m0Detector = new Yolo26OnnxDetector(m0Path);
         this.m3Detector = new Yolo26OnnxDetector(m3Path);
 
@@ -364,10 +365,11 @@ public class M35TrafficVisionApp extends JFrame {
      */
     private static void runCliVerification(Path rootDir) throws Exception {
         Path m0Path = rootDir.resolve("checkpoints").resolve("M0_baseline_best.onnx");
+        Path y26mPath = rootDir.resolve("checkpoints").resolve("Champion_yolo26m_4class_1280.onnx");
         Path adas4Path = rootDir.resolve("checkpoints").resolve("Champion_4class_adas_1280.onnx");
         Path core6Path = rootDir.resolve("checkpoints").resolve("Champion_6class_core.onnx");
         Path champ10Path = rootDir.resolve("checkpoints").resolve("Champion_current.onnx");
-        Path m3Path = Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx")));
+        Path m3Path = Files.exists(y26mPath) ? y26mPath : (Files.exists(adas4Path) ? adas4Path : (Files.exists(core6Path) ? core6Path : (Files.exists(champ10Path) ? champ10Path : rootDir.resolve("checkpoints").resolve("M3_bonus_aug_best.onnx"))));
         System.out.println("=== KIỂM THỬ SỰ VẬN HÀNH CỦA JAVA ONNX RUNTIME (M0 vs CHAMPION) ===");
         System.out.println("Java Version   : " + System.getProperty("java.version"));
         System.out.println("Model Baseline : " + m0Path.getFileName());

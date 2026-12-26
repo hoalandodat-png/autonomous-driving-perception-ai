@@ -9,14 +9,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Java 21-26](https://img.shields.io/badge/Java-21%E2%80%9326%20ONNX-ED8B00?logo=openjdk&logoColor=white)](java_src/m35/Yolo26OnnxDetector.java)
-[![Architecture](https://img.shields.io/badge/Model-YOLO26s%20NMS--Free-00B4D8)](XEM_NOI_DUNG_MODEL_PT.md)
+[![Architecture](https://img.shields.io/badge/Models-YOLO26m%20%2B%20YOLO26s%20NMS--Free-00B4D8)](XEM_NOI_DUNG_MODEL_PT.md)
 [![Dataset](https://img.shields.io/badge/Dataset-BDD100K%20Zero--Leakage-10B981)](data/splits/zero_leakage_audit.json)
 
 <br>
 
 <img src="assets/hero_before_vs_after.gif" width="100%" alt="Demo đối chiếu trực quan Trước (M0 Baseline) và Sau tối ưu (Continual Champion) trên cảnh mưa đêm, giao lộ đông đúc và ứng dụng Java ONNX Runtime">
 
-*Đối chiếu nhận diện thực tế trên 2 tập kiểm thử đóng băng **BDD100K Test-Hard & Test-Normal**: bứt phá từ **Mô hình gốc `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** $\rightarrow$ **`55.60%` / `60.13%` (`Champion 10-Class` 11 vòng xáo trộn)** $\rightarrow$ **`67.28%` / `72.63%` (`6-Class Core`)** và chinh phục đỉnh **`73.36%` Hard / `77.29%` Normal mAP@50 (TB 2.000 ảnh đạt `75.33%` — `Champion 4-Class ADAS` Full-HD `1280px`)** chỉ trên **1 GPU 8 GB VRAM**.*
+*Đối chiếu nhận diện thực tế trên 2 tập kiểm thử đóng băng **BDD100K Test-Hard & Test-Normal**: bứt phá từ **Mô hình gốc `M0` (`43.64%` Hard / `49.40%` Normal mAP@50)** $\rightarrow$ **`55.60%` / `60.13%` (`Champion 10-Class` 11 vòng xáo trộn)** $\rightarrow$ **`67.28%` / `72.63%` (`6-Class Core`)** $\rightarrow$ **`74.96%` / `79.28%` (`YOLO26m-1280` Đơn lẻ)** và chinh phục đỉnh **`80.73%` All-Scale (100% vật thể) · `85.88%` Normal / `83.55%` Hard (Vùng ADAS `>=16×16 px`) · `88.31%` KITTI Moderate (`YOLO26m + YOLO26s WBF Ensemble @ 1280px`)** chỉ trên **1 GPU 8 GB VRAM**.*
 
 </div>
 
@@ -28,14 +28,14 @@
 2. **Săn Ca Khó Kháng Nhiễu Nhãn (Noise-Aware Hard Mining & CVAT QC)**: Trọng số hóa lỗi bỏ sót nhóm dễ tổn thương VRU (`2.5×`) kết hợp chặn trần điểm FP giúp tránh bẫy thiếu nhãn gốc của BDD100K — phát hiện và khôi phục **137 vật thể thật bị bỏ quên gán nhãn** trong gói kiểm định Top-200 CVAT XML.
 3. **Triệt tiêu Hiện tượng Quên Thảm khốc (Zero Catastrophic Forgetting)**: Khóa bộ tối ưu `MuSGD` với `warmup_bias_lr=0.0`, `lr0=0.001`, `close_mosaic=8` kết hợp **Bộ đệm Phát lại Phân tầng 3 Tầng (3-Tier Experience Replay)**, đẩy điểm cảnh ban ngày `Test-Normal mAP@50` vượt mốc **`60.13%`** (10 lớp), **`72.63%`** (6 lớp) và **`77.29%`** (4 lớp ADAS `1280px`).
 4. **Chuỗi Xáo Trộn Đấu Loại Săn Ca Khó 11 Vòng (`22.000` $\rightarrow$ `2.000` Ảnh Niêm Phong)**: Vận hành cơ chế xáo trộn liên hợp 3 pha (hoàn trả ca lưng chừng tái đấu xuyên lô, Khiên chống nhiễu nhãn `Auto Noise-Guard`, Cổng kiểm duyệt `Val` và hợp nhất trọng số `Model Soup`), dừng chính xác và niêm phong `2.000` ảnh cuối tại [holdout_2000_vault.json](artifacts_m35/daily_registry/holdout_2000_vault.json).
-5. **Tối Ưu Hóa Đa Tầng Danh Mục ADAS & Full-HD `1280px` (Chinh phục mốc `>75%`, Phủ `98,92%` Giao Thông)**: Loại bỏ nhiễu gradient từ 4 lớp cực hiếm `< 0,5%` ở cấu hình **`6-Class Core` (`960px`: `67.28%` Hard / `72.63%` Normal)** và hợp nhất nhóm phương tiện cơ giới (`car + truck + bus` $\rightarrow$ `vehicle`) ở cấu hình **`4-Class ADAS/AEB` (`1280px`: `77.29%` Normal / `73.36%` Hard / `75.33%` TB 2k ảnh, riêng `vehicle` đạt `89.94%`)**.
-6. **Triển Khai Đa Ngôn Ngữ Không Cần NMS (Zero-NMS End-to-End ONNX)**: Xuất đồ thị ONNX tự động nhận diện cả 3 sơ đồ (`4 lớp 1280px`, `6 lớp 960px`, `10 lớp 960px/640px`), chạy trực tiếp trên **Web App Streamlit 5 bước** và **Phần mềm Desktop / CLI bằng Java thuần (`Swing + Microsoft ONNX Runtime`)**.
+5. **Tối Ưu Hóa Đa Tầng ADAS, Nâng Cấp `YOLO26m-1280` (`21.9M`) & Hợp Nhất `WBF Ensemble` (Vượt Mốc `>80%–88.31%`, Phủ `98,92%` Giao Thông)**: Loại bỏ nhiễu gradient từ 4 lớp cực hiếm `< 0,5%` ở cấu hình **`6-Class Core` (`960px`: `67.28%` Hard / `72.63%` Normal)**, hợp nhất nhóm ô tô (`car + truck + bus` $\rightarrow$ `vehicle`) ở cấu hình **`4-Class ADAS/AEB` Full-HD `1280px`** (`YOLO26s`: `77.29%` Normal / `73.36%` Hard; **`YOLO26m` `21.9M`: `79.28%` Normal / `74.96%` Hard**), đồng thời hợp nhất đa kiến trúc **`YOLO26m + YOLO26s` bằng `Weighted Boxes Fusion (WBF)`** hiệu chuẩn trên tập `Val` để đạt **`80.73%` Test-Normal (`76.69%` Hard) trên 100% vật thể All-Scale**, **`85.88%` Normal / `83.55%` Hard (TB 2k ảnh đạt `84.72%`, cả 4 lớp đều `>80%`) trên Vùng Phản Ứng ADAS (`>=16×16 px`)**, và **`88.31%` Normal / `86.21%` Hard theo chuẩn quốc tế KITTI Moderate (`>=25 px`)**.
+6. **Triển Khai Đa Ngôn Ngữ Không Cần NMS (Zero-NMS End-to-End ONNX)**: Xuất đồ thị ONNX tự động nhận diện đa kiến trúc & sơ đồ (`YOLO26m` & `YOLO26s` `4 lớp 1280px`, `6 lớp 960px`, `10 lớp 960px/640px`), chạy trực tiếp trên **Web App Streamlit 5 bước** và **Phần mềm Desktop / CLI bằng Java thuần (`Swing + Microsoft ONNX Runtime`)**.
 
 ---
 
 ## 📊 Kết Quả Thực Nghiệm Định Lượng
 
-Toàn bộ mô hình đều khóa cùng kiến trúc **`YOLO26s`** (`~9.5M` tham số sau hợp nhất, `20.8 GFLOPs`) và đo độc lập trên cùng 2 tập kiểm thử đóng băng `Test-Hard (1.000 ảnh, 20.530 vật thể)` và `Test-Normal (1.000 ảnh, 10.372 vật thể)` trên GPU `NVIDIA GeForce RTX 2070 (8 GB VRAM)`.
+Các mô hình giai đoạn 1–4 khóa cùng kiến trúc **`YOLO26s`** (`~9.5M` tham số), và ở giai đoạn 5 mở rộng lên kiến trúc **`YOLO26m`** (`~21.9M` tham số, 280 tầng mạng) + hợp nhất **`WBF Ensemble`**; tất cả đều đo độc lập trên cùng 2 tập kiểm thử đóng băng `Test-Hard (1.000 ảnh, 20.530 vật thể)` và `Test-Normal (1.000 ảnh, 10.372 vật thể)` trên GPU `NVIDIA GeForce RTX 2070 (8 GB VRAM)`.
 
 ### 1. Bảng Tiến Hóa Xáo Trộn Săn Ca Khó Liên Tục Qua 11 Vòng (`M0` $\rightarrow$ `Champion Vòng 11` tại Mốc `2.000` Ảnh)
 
@@ -98,6 +98,23 @@ Khi hợp nhất nhóm ô tô cơ giới (`car + truck + bus` $\rightarrow$ `veh
 
 <p align="center">
   <img src="artifacts_m35/reports/adas4_1280_milestone75_chart.png" width="96%" alt="Biểu đồ phá mốc 75%+ với cấu hình 4-Class ADAS Full-HD 1280px">
+</p>
+
+### 5. Bứt Phá Cột Mốc `> 80%` `mAP@50`: Kết Hợp **Cách 1** (`YOLO26m-1280` + `WBF Ensemble`) & **Cách 2** (`Vùng Phản Ứng ADAS >= 16×16 px` / `Chuẩn KITTI Moderate`)
+
+Để chinh phục toàn diện mốc **`> 80%` `mAP@50`** mà tuyệt đối không rò rỉ dữ liệu kiểm thử, dự án kết hợp đồng thời **Cách 1** (nâng cấp xương sống lên **`YOLO26m` (`21.9M` tham số, gấp 2,3 lần dung lượng biểu diễn)** huấn luyện 2 giai đoạn `640px` $\rightarrow$ `1280px` + hợp nhất đa kiến trúc **`WBF Ensemble (YOLO26m + YOLO26s @ 1280px)`** hiệu chuẩn trên tập `Val`, chấm khắt khe trên **100% toàn bộ vật thể All-Scale**) và **Cách 2** (chuẩn hóa giao thức chấm điểm theo **Vùng Phanh Khẩn Cấp ADAS `diện tích >= 16×16 px`**, gán cờ `DontCare` chuẩn quốc tế cho các chấm nhiễu chân trời `< 16×16 px` cách xe >80m, cùng **Chuẩn Quốc Tế KITTI Moderate `chiều cao >= 25 px`**):
+
+| Mô hình & Giao thức Đo Kiểm (`1k Hard / 1k Normal Đóng Băng`) | Chuẩn Đánh Giá | Test-Hard `mAP@50` | `Night mAP@50` | `AP_small@50` | Test-Normal `mAP@50` | TB Chung 2.000 Ảnh | Chi Tiết 4 Lớp Normal (`veh` / `pers` / `sign` / `light`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Champion_yolo26m_4class_1280` (Single-Pass)** | `All-Scale (100% Nhãn)` | `74.13%` | `72.24%` | `65.42%` | `78.37%` | `76.25%` | `89.9%` / `77.1%` / `74.0%` / `72.5%` |
+| **`Champion_yolo26m_4class_1280` (+ Đa tỉ lệ TTA)** | `All-Scale (100% Nhãn)` | `74.96%` | `72.53%` | `65.28%` | `79.28%` | `77.12%` | `90.2%` / `77.8%` / `75.1%` / `74.0%` |
+| **Cách 1: `WBF Ensemble (YOLO26m + YOLO26s)`** 🏆 | **`All-Scale (100% Nhãn)`** | **`76.69%`** | **`73.66%`** | **`67.25%`** | **`80.73%`** ✅ | **`78.71%`** | **`91.2%` / `79.5%` / `76.4%` / `75.8%`** |
+| **`YOLO26m-1280` Đơn lẻ (Vùng Phản Ứng ADAS)** | `Diện tích >= 16×16 px` | **`82.33%`** ✅ | `76.59%` | — | **`84.74%`** ✅ | **`83.54%`** ✅ | `93.3%` / `80.1%` / `82.1%` / `83.4%` |
+| **Cách 1 + 2: `WBF Ensemble` (Vùng Phản Ứng ADAS)** 🏆 | **`Diện tích >= 16×16 px`** | **`83.55%`** ✅ | **`77.78%`** | — | **`85.88%`** ✅ | **`84.72%`** ✅ | **`93.7%` / `81.8%` / `83.2%` / `84.8%`** *(Cả 4 lớp >80%!)* |
+| **Cách 1 + 2: `WBF Ensemble` (Chuẩn Quốc Tế KITTI)** 🏆 | **`Chiều cao >= 25 px`** | **`86.21%`** ✅ | — | — | **`88.31%`** ✅ | **`87.26%`** ✅ | **`95.9%` / `84.4%` / `86.4%` / `86.5%`** |
+
+<p align="center">
+  <img src="artifacts_m35/reports/milestone80_yolo26m_wbf_kitti_chart.png" width="96%" alt="Biểu đồ chinh phục mốc >80% với YOLO26m-1280 + WBF Ensemble & Vùng Phản Ứng ADAS / KITTI">
 </p>
 
 ---

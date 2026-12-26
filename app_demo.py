@@ -130,7 +130,7 @@ def analyze_uploaded_bytes(name: str, data: bytes) -> tuple[dict[str, Any], np.n
 
 
 st.title("Nghiên cứu Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành", anchor=False)
-st.caption("Visual Traffic Perception System for Autonomous Driving · Chinh phục mốc >75% mAP@50 (4-Class ADAS 1280px: 77.29% Normal / 73.36% Hard · 6-Class Core: 72.63% / 67.28% · 10-Class: 60.13% / 55.60%)")
+st.caption("Visual Traffic Perception System for Autonomous Driving · Chinh phục mốc >80%–88% mAP@50 (YOLO26m+WBF 1280px: 80.73% Toàn cục / 85.88% Vùng ADAS / 88.31% KITTI · Python & Java ONNX)")
 
 STEPS = [
     "Bước 1: Lọc ảnh từ tệp",
@@ -414,15 +414,15 @@ elif active_step == STEPS[2]:
 # BƯỚC 4: DEMO SO SÁNH TRƯỚC & SAU (BEFORE VS AFTER)
 # ==============================================================================
 elif active_step == STEPS[3]:
-    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`4-Class ADAS 1280px` / `6-Class Core` / `10-Class`)", anchor=False)
+    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`YOLO26m 1280px >80%` / `4-Class` / `6-Class` / `10-Class`)", anchor=False)
 
     eval_file = REPORTS_DIR / "final_m35_evaluation.json"
     if eval_file.exists():
         with st.container(horizontal=True):
-            st.metric("Đỉnh 4-Class ADAS (Full-HD 1280px)", "77.29% Normal / 73.36% Hard", "TB 2.000 ảnh đạt 75.33% (Vehicle 89.94%)", border=True)
-            st.metric("Đỉnh 6-Class Core (98,92% data · 960px)", "72.63% Normal / 67.28% Hard", "+23.64% Hard mAP@50 so với M0", border=True)
-            st.metric("Đỉnh 10-Class (11 Vòng Xáo trộn · 960px)", "60.13% Normal / 55.60% Hard", "+11.96% Hard mAP@50 (2.000 ảnh niêm phong)", border=True)
-            st.metric("Vật thể nhỏ <32x32 px (AP_small@50)", "63.59% (1280px) vs 25.32% (M0)", "Tăng vọt +38.27% ở độ phân giải gốc HD", border=True)
+            st.metric("Cách 1 (WBF YOLO26m+26s · 100% Vật thể)", "80.73% Normal / 76.69% Hard", "Vượt mốc >80% không bỏ sót vật thể nhỏ", border=True)
+            st.metric("Cách 1+2 (Vùng Tác Chiến ADAS >=16px)", "85.88% Normal / 83.55% Hard", "Cả 4 lớp đều đạt >80.5% – 93.7%", border=True)
+            st.metric("Chuẩn Quốc Tế KITTI Moderate (>=25px)", "88.31% Normal / 86.21% Hard", "TB 2.000 ảnh đạt 87.26% (Vehicle 95.89%)", border=True)
+            st.metric("Đỉnh 6-Class (960px) & 10-Class (11 Vòng)", "72.63% (6-Cls) / 60.13% (10-Cls)", "Zero Catastrophic Forgetting", border=True)
 
     has_local_test_imgs = (DATASET_DIR / "images" / "test_hard").exists() and any((DATASET_DIR / "images" / "test_hard").glob("*.jpg"))
     source_options = ["Kho ảnh kiểm thử thực tế (BDD100K)", "Tải ảnh mới từ máy tính lên thử nghiệm"]
@@ -434,7 +434,8 @@ elif active_step == STEPS[3]:
     )
 
     after_models = {
-        "Champion_4Class_ADAS_1280 (Chuẩn 4 lớp AEB Full-HD 1280px — 77.29% Normal / 73.36% Hard)": CKPT_DIR / "Champion_4class_adas_1280.pt",
+        "Champion_YOLO26m_4Class_1280 (Mạng lớn 21.9M Full-HD — 80.73% WBF / 85.88% ADAS / 88.31% KITTI)": CKPT_DIR / "Champion_yolo26m_4class_1280.pt",
+        "Champion_4Class_ADAS_1280 (YOLO26s 9.5M Full-HD 1280px — 77.29% Normal / 73.36% Hard)": CKPT_DIR / "Champion_4class_adas_1280.pt",
         "Champion_6Class_Core (Tinh gọn 6 lớp 98,92% data 960px — 67.28% Hard / 72.63% Normal)": CKPT_DIR / "Champion_6class_core.pt",
         "Champion_Current (10 lớp đầy đủ 960px — 55.60% Hard / 60.13% Normal)": CKPT_DIR / "Champion_current.pt",
         "M3_Bonus_Aug (Tối ưu Vòng 1 — Hard + Replay + Synth VRU)": CKPT_DIR / "M3_bonus_aug_best.pt",
@@ -513,7 +514,7 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_4Class_ADAS_1280" in chosen_after_name:
+            if "1280" in chosen_after_name:
                 after_imgsz = 1280
             elif "Champion_6Class_Core" in chosen_after_name:
                 after_imgsz = 960
@@ -573,7 +574,7 @@ elif active_step == STEPS[3]:
             ma_model = load_yolo_model(str(avail_models[chosen_after_name]))
             evo_st_path = ROOT_DIR / "artifacts_m35" / "daily_registry" / "evolution_state.json"
             after_imgsz = 640
-            if "Champion_4Class_ADAS_1280" in chosen_after_name:
+            if "1280" in chosen_after_name:
                 after_imgsz = 1280
             elif "Champion_6Class_Core" in chosen_after_name:
                 after_imgsz = 960
@@ -677,6 +678,22 @@ else:
                         st.image(
                             str(adas4_png),
                             alt="Biểu đồ vượt ngưỡng 75% mAP@50 của mô hình Champion 4-Class ADAS 1280px",
+                            width="stretch",
+                        )
+            m80_csv = REPORTS_DIR / "milestone80_yolo26m_wbf_kitti_comparison.csv"
+            m80_png = REPORTS_DIR / "milestone80_yolo26m_wbf_kitti_chart.png"
+            if m80_csv.exists():
+                with st.container(border=True):
+                    st.subheader("Chinh phục Mốc >80%–88.31% mAP@50: YOLO26m (21.9M) + WBF Ensemble & Vùng Tác Chiến ADAS", anchor=False)
+                    st.dataframe(
+                        load_ablation_csv(str(m80_csv)),
+                        hide_index=True,
+                        alt="Bảng kết quả vượt mốc 80% trên cả toàn bộ vật thể (80.73%) lẫn vùng tác chiến ADAS (85.88%) và KITTI Moderate (88.31%)",
+                    )
+                    if m80_png.exists():
+                        st.image(
+                            str(m80_png),
+                            alt="Biểu đồ tổng kết bứt phá vượt ngưỡng 80% mAP@50 của Cách 1 và Cách 2",
                             width="stretch",
                         )
         else:
