@@ -17,7 +17,7 @@ autonomous-driving-perception-ai/
 │    ├── [4] src/step4_finetune_ablation.py      --> Tinh chỉnh 5 mô hình đối chứng (M_rand..M3) từ M0
 │    └── [5] src/step5_evaluate_and_report.py    --> Chấm điểm AFTER đồng loạt, kiểm định H1-H3 & vẽ biểu đồ
 │
-├── Chuỗi Tiến Hóa Liên Tục & Tối Ưu Đa Tầng ADAS (>80%–88.31% mAP@50):
+├── Chuỗi Tiến Hóa Liên Tục & Tối Ưu Đa Tầng ADAS (81.50%–88.68% mAP@50):
 │    ├── src/daily_evolve.py                     --> Vòng xoay tiến hóa hằng ngày (Rare-Tail, Hi-Res 960px, Active Mining)
 │    ├── src/shuffled_tournament_evolve.py       --> Đấu loại xáo trộn 3 pha từ 22.000 xuống 2.000 ảnh niêm phong (10-Class: 60.13%)
 │    ├── src/step_6class_core_experiment.py      --> Tinh gọn 10->6 lớp chủ lực & Model Soup 960px (72.63% Normal / 67.28% Hard)
@@ -75,7 +75,7 @@ autonomous-driving-perception-ai/
 * **`step4_finetune_ablation.py`**: Tinh chỉnh 5 mô hình từ `M0` với `warmup_bias_lr = 0.0` (tránh cú sốc tốc độ học `0.1` mặc định ở tầng bias làm hỏng đầu phân loại của `MuSGD`) và trộn `350 ảnh Replay` từ `Train-Base` ở `M2`/`M3` để chống quên bài cũ (*Catastrophic Forgetting*).
 * **`step5_evaluate_and_report.py`**: Chấm điểm cả 6 mô hình trên cùng tập Test, vẽ biểu đồ cột/phân tán và ghép ảnh trực quan các ca khó được cứu sống (`before_vs_after_rescued_cases.jpg`).
 
-### 2.7. Chuỗi Tiến Hóa 11 Vòng & Tối Ưu Đa Tầng Chinh Phục Mốc `>80%–88.31%`
+### 2.7. Chuỗi Tiến Hóa 11 Vòng & Tối Ưu Đa Tầng Chinh Phục Đỉnh `81.50%–88.68%`
 * **`src/shuffled_tournament_evolve.py`**: Thực hiện 3 pha xáo trộn đấu loại liên hoàn trên bể `22.000` ảnh sạch (hoàn trả ca lưng chừng tái đấu xuyên lô, tự động bảo vệ nhãn thiếu bằng `Auto Noise-Guard`, kiểm duyệt qua `Val Gate` và hợp nhất `Model Soup`), chốt đúng `2.000` ảnh niêm phong trong `holdout_2000_vault.json`.
 * **`src/step_6class_core_experiment.py` & `src/step_4class_adas_1280_experiment.py`**: Loại bỏ nhiễu gradient từ 4 lớp hiếm `<0.5%` để tạo mô hình `Champion_6class_core` (`960px`: `72.63%` Normal) và hợp nhất nhóm xe cơ giới 4 bánh (`car + truck + bus` → `vehicle`) ở độ phân giải gốc Full-HD `1280px` tạo `Champion_4class_adas_1280` (`77.29%` Normal).
 * **`src/step_milestone80_yolo26m_wbf_kitti.py`**:

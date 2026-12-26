@@ -415,7 +415,7 @@ elif active_step == STEPS[2]:
 # BƯỚC 4: DEMO SO SÁNH TRƯỚC & SAU (BEFORE VS AFTER)
 # ==============================================================================
 elif active_step == STEPS[3]:
-    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`YOLO26m 1280px >80%` / `4-Class` / `6-Class` / `10-Class`)", anchor=False)
+    st.header("Bước 4: Demo trực quan so sánh Trước (`M0`) & Sau tối ưu (`YOLO26m-v2 1280px: 81.50%–88.68%` / `4-Class` / `6-Class` / `10-Class`)", anchor=False)
 
     eval_file = REPORTS_DIR / "final_m35_evaluation.json"
     if eval_file.exists():

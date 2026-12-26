@@ -1,7 +1,7 @@
-# Báo cáo Kết quả Thực nghiệm Hoàn chỉnh — Pipeline M35: Hard Example Fine-Tuning (BDD100K · YOLO26s)
+# Báo cáo Kết quả Thực nghiệm Hoàn chỉnh — Hệ thống Nhận thức Thị giác Giao thông cho Xe Tự Hành (BDD100K · `YOLO26s` & `YOLO26m-v2`)
 
 > [!IMPORTANT]
-> **TOÀN BỘ 5 GIAI ĐOẠN & 6 MÔ HÌNH ĐỐI CHỨNG ĐÃ HUẤN LUYỆN VÀ KIỂM CHỨNG THÀNH CÔNG 100%** trên hạ tầng GPU `NVIDIA GeForce RTX 2070 (8GB VRAM)` với bộ dữ liệu thực **12.000 ảnh BDD100K** chuẩn Zero-Leakage (`3.500 Train-Base` · `5.500 Mining Pool` · `1.000 Val` · `1.000 Test-Normal` · `1.000 Test-Hard`).
+> **TOÀN BỘ LỘ TRÌNH THỰC NGHIỆM ĐÃ HOÀN TẤT & KIỂM CHỨNG 100%** trên hạ tầng GPU `NVIDIA GeForce RTX 2070 (8GB VRAM)` theo chuẩn **5-Way SHA-256 Zero-Leakage**: khởi đầu từ nghiên cứu đối chứng nền tảng 6 mô hình cố định `640px` (`M0: 43.64%` → `M3: 45.12%` dưới đây), mở rộng qua 11 vòng Xáo trộn Đấu loại Săn ca khó (`10-Class: 60.13%`), Tinh gọn `6-Class Core` (`72.63%`), `YOLO26s 4-Class 1280px` (`77.29%`) và đạt đỉnh toàn dự án với **`YOLO26m-v2 Stage C + Horizon-Band SAHI 2.78× & Class-Aware WBF` (`81.50%` Normal / `77.73%` Hard All-Scale · `86.30%` / `84.10%` Vùng ADAS · `88.68%` / `86.51%` Chuẩn KITTI Moderate)**.
 
 ---
 
@@ -61,4 +61,5 @@ Tất cả 6 mô hình đều khóa cố định kiến trúc **`YOLO26s`** (`~9
 * **Kế hoạch chuẩn hóa**: [plan-v3.md](plan-v3.md) & hướng dẫn vận hành [README.md](README.md).
 * **6 Trọng số Mô hình (`.pt`)**: Thư mục `checkpoints\` (`M0_baseline_best.pt`, `M_rand_best.pt`, `M_rand_replay_best.pt`, `M1_hard_only_best.pt`, `M2_hard_replay_best.pt`, `M3_bonus_aug_best.pt`).
 * **Báo cáo số liệu & Biểu đồ**: [final_ablation_metrics.csv](artifacts_m35/reports/final_ablation_metrics.csv), [final_m35_evaluation.json](artifacts_m35/reports/final_m35_evaluation.json), và gói kiểm định nhiễu nhãn chuẩn CVAT [cvat_top200_qc_annotations.xml](artifacts_m35/cvat_qc/cvat_top200_qc_annotations.xml).
-* **Ứng dụng Demo 1 chạm**: [app_demo.py](app_demo.py) (đã cập nhật cho phép chọn so sánh trực tiếp `M0` với bất kỳ mô hình nào trong `M2`, `M3`, `M1`, `M_rand_replay`, `M_rand` và xếp sẵn các ca cứu thành công lên đầu danh sách!).
+* **Ứng dụng Demo 1 chạm**: [app_demo.py](app_demo.py) & ứng dụng Desktop/CLI Java 21–26 [M35TrafficVisionApp.java](java_src/m35/M35TrafficVisionApp.java) (đặt song song `M0 Baseline · 640px` với toàn bộ các thế hệ quán quân đến `Champion_yolo26m_4class_1280` Full-HD `1280px`).
+* **Báo cáo Mở rộng Đa tầng (`>75%` → `>80%` → `81.50%–88.68%`)**: [core6_vs_full10_benchmark.json](artifacts_m35/reports/core6_vs_full10_benchmark.json), [adas4_1280_milestone75_benchmark.json](artifacts_m35/reports/adas4_1280_milestone75_benchmark.json), [milestone80_yolo26m_wbf_kitti_benchmark.json](artifacts_m35/reports/milestone80_yolo26m_wbf_kitti_benchmark.json) và [milestone90_stagec_sahi_wbf_benchmark.json](artifacts_m35/reports/milestone90_stagec_sahi_wbf_benchmark.json).

@@ -33,9 +33,9 @@ Mô hình gốc **`M0_Baseline`** (`YOLO26s`, ~9.95M tham số, Native End-to-En
 
 ---
 
-## BƯỚC 3: Lộ Trình Tối Ưu Hóa Đa Tầng — Từ `43.64%` Lên Đỉnh `>80%–88.31% mAP@50`
+## BƯỚC 3: Lộ Trình Tối Ưu Hóa Đa Tầng 6 Chặng — Từ `43.64%` Lên Đỉnh `81.50%–88.68% mAP@50`
 
-Từ 3 điểm yếu ở Bước 2, đề tài triển khai **5 chặng tối ưu hóa khoa học nối tiếp nhau** trên cùng hai tập kiểm thử đóng băng `Test-Hard (1.000)` & `Test-Normal (1.000)`:
+Từ 3 điểm yếu ở Bước 2, đề tài triển khai **6 chặng tối ưu hóa khoa học nối tiếp nhau** trên cùng hai tập kiểm thử đóng băng `Test-Hard (1.000)` & `Test-Normal (1.000)`:
 
 1. **Chặng 1 — Thực nghiệm đối chứng cố định `640px` (`M1` → `M2` → `M3_Bonus_Aug`)**:
    * Khóa `warmup_bias_lr = 0.0`, `lr0 = 0.001`, `close_mosaic = 8`, trộn `30% Experience Replay` và tăng cường mưa/sương mù tổng hợp cho VRU (`Albumentations`). Trong khi mẫu ngẫu nhiên `M_rand` bị tụt điểm cảnh khó xuống `43.29%`, `M3_Bonus_Aug` tăng lên **`45.12%` Hard / `50.74%` Normal** (hoàn toàn không quên bài cũ).

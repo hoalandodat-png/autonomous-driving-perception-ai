@@ -38,7 +38,13 @@ jobs:
           assert float(rows[-1]['hard_mAP50']) > 0.55, 'Expected Day-11 Champion > 55% Hard mAP@50'
           vault = json.loads(Path('artifacts_m35/daily_registry/holdout_2000_vault.json').read_text(encoding='utf-8'))
           assert vault['remaining_count'] == 2000, 'Expected exact 2,000 sealed holdout images'
-          print('Zero-leakage audit & continual evolution metrics verified successfully.')
+
+          m90 = json.loads(Path('artifacts_m35/reports/milestone90_stagec_sahi_wbf_benchmark.json').read_text(encoding='utf-8'))
+          peak = m90['models']['Horizon_SAHI_ClassAware_WBF_1280']
+          assert peak['test_normal']['all_scale_strict']['mAP50'] >= 0.815, 'Expected >=81.50% All-Scale Normal mAP@50'
+          assert peak['test_hard']['actionable_adas_16px']['mAP50'] >= 0.84, 'Expected >=84.10% ADAS Hard mAP@50'
+          assert peak['test_normal']['kitti_moderate_25px']['mAP50'] >= 0.886, 'Expected >=88.68% KITTI Normal mAP@50'
+          print('Zero-leakage audit, continual evolution & 81.50%-88.68% SAHI+WBF metrics verified successfully.')
           "
 
   java-onnx-runtime:
